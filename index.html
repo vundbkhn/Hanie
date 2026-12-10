@@ -16,6 +16,8 @@
       --pink-primary: #ee4d7a;
       --pink-deep: #d93867;
       --pink-soft: #fff2f6;
+      --frame-w: 100vw;
+      --frame-h: 100dvh;
     }
 
     * {
@@ -34,7 +36,7 @@
       background: radial-gradient(circle at 50% 35%, #ffe6ee 0%, #f9c8d7 55%, #f2a9c0 100%);
     }
 
-    /* Khung sân khấu chính tự chuyển đổi theo chiều màn hình */
+    /* Sân khấu căn giữa khung ảnh vừa khít 100% màn hình */
     .stage {
       position: relative;
       width: 100vw;
@@ -45,81 +47,79 @@
       justify-content: center;
     }
 
-    .bg-layer {
+    /* Lớp nền mờ đồng điệu lấp đầy khoảng trống ở các màn hình tỷ lệ lạ */
+    .bg-ambient {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      inset: -24px;
       background-repeat: no-repeat;
       background-position: center center;
       background-size: cover;
-      transition: opacity 0.4s ease;
+      filter: blur(26px) saturate(1.08) brightness(1.02);
+      opacity: 0.72;
       z-index: 1;
+      pointer-events: none;
+      transition: background-image 0.3s ease;
     }
 
-    /* Màn hình ngang (Landscape) - Tự nhận cả bg-landscape.png và bg-landscape.png.png */
-    @media (orientation: landscape) {
-      .bg-layer {
-        background-image: url('bg-landscape.png'), url('bg-landscape.png.png');
-        background-position: left center;
-      }
-
-      .clock-anchor {
-        position: absolute;
-        right: 4.2%;
-        bottom: 8.5%;
-        width: min(44vw, 560px);
-        z-index: 10;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
+    /* Khung chứa ảnh nền hiển thị đủ 100% chi tiết không cắt xén */
+    .art-frame {
+      position: relative;
+      width: var(--frame-w);
+      height: var(--frame-h);
+      z-index: 2;
+      box-shadow: 0 12px 45px rgba(217, 56, 103, 0.22);
+      overflow: hidden;
+      flex-shrink: 0;
     }
 
-    /* Màn hình dọc (Portrait) - Tự nhận cả bg-portrait.png và bg-portrait.png.png */
-    @media (orientation: portrait) {
-      .bg-layer {
-        background-image: url('bg-portrait.png'), url('bg-portrait.png.png');
-        background-position: center top;
-      }
-
-      .clock-anchor {
-        position: absolute;
-        left: 50%;
-        bottom: calc(6.8% + env(safe-area-inset-bottom));
-        transform: translateX(-50%);
-        width: min(90vw, 430px);
-        z-index: 10;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
-    }
-
-    /* Tinh chỉnh cho màn hình ngang tỷ lệ gần vuông */
-    @media (orientation: landscape) and (max-aspect-ratio: 16/10) {
-      .clock-anchor {
-        right: 3%;
-        bottom: 6%;
-        width: 47vw;
-      }
-    }
-
-    /* Canvas hiệu ứng lá vàng và trái tym rơi */
-    #particle-canvas {
+    .art-img {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
+      object-fit: fill;
+      display: block;
       pointer-events: none;
-      z-index: 6;
+    }
+
+    /* Định vị đồng hồ chính xác theo tỷ lệ của từng ảnh nền */
+    .stage.is-landscape .clock-anchor {
+      position: absolute;
+      left: 52.2%;
+      top: 69.8%;
+      width: 42.6%;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stage.is-portrait .clock-anchor {
+      position: absolute;
+      left: 5.6%;
+      top: 81.9%;
+      width: 88.8%;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Canvas hiệu ứng lá vàng và trái tym rơi phủ toàn màn hình */
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 15;
     }
 
     /* Cụm đồng hồ SVG sắc nét */
     .svg-clock-wrapper {
       width: 100%;
       cursor: pointer;
-      filter: drop-shadow(0 10px 22px rgba(217, 56, 103, 0.22));
+      filter: drop-shadow(0 6px 16px rgba(217, 56, 103, 0.2));
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -144,18 +144,17 @@
       50% { opacity: 0.45; }
     }
 
-    /* Thanh thời gian chi tiết Giờ : Phút : Giây bên dưới */
+    /* Thanh thời gian chi tiết Giờ : Phút : Giây co giãn theo khung ảnh */
     .live-sub-pill {
-      margin-top: 8px;
-      padding: 5px 14px;
+      margin-top: calc(var(--frame-h) * 0.008);
+      padding: calc(var(--frame-h) * 0.0045) calc(var(--frame-w) * 0.014);
       border-radius: 999px;
-      background: rgba(255, 244, 248, 0.92);
-      border: 1.5px solid rgba(238, 77, 122, 0.45);
-      box-shadow: 0 4px 14px rgba(217, 56, 103, 0.16);
+      background: rgba(255, 244, 248, 0.94);
+      border: 1.5px solid rgba(238, 77, 122, 0.48);
+      box-shadow: 0 4px 12px rgba(217, 56, 103, 0.16);
       color: var(--pink-deep);
-      font-size: clamp(11px, 1.3vw, 13.5px);
       font-weight: 700;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -164,13 +163,23 @@
       white-space: nowrap;
     }
 
+    .stage.is-landscape .live-sub-pill {
+      font-size: clamp(9px, calc(var(--frame-w) * 0.0105), 14px);
+    }
+
+    .stage.is-portrait .live-sub-pill {
+      font-size: clamp(10px, calc(var(--frame-w) * 0.028), 14px);
+      padding: calc(var(--frame-h) * 0.004) calc(var(--frame-w) * 0.032);
+    }
+
     .live-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: #ff3b77;
       box-shadow: 0 0 8px #ff3b77;
       animation: blinkLive 1s infinite;
+      flex-shrink: 0;
     }
 
     @keyframes blinkLive {
@@ -189,11 +198,11 @@
     }
 
     .ctrl-btn {
-      height: 38px;
+      height: 36px;
       padding: 0 13px;
       border-radius: 999px;
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      background: rgba(238, 77, 122, 0.86);
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      background: rgba(238, 77, 122, 0.88);
       color: #ffffff;
       font-family: inherit;
       font-size: 12.5px;
@@ -213,8 +222,8 @@
     }
 
     .ctrl-btn svg {
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
       flex-shrink: 0;
     }
 
@@ -251,7 +260,7 @@
     /* Thông báo tự cập nhật phiên bản mới */
     .update-toast {
       position: fixed;
-      top: calc(62px + env(safe-area-inset-top));
+      top: calc(60px + env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%) translateY(-20px);
       z-index: 50;
@@ -287,151 +296,153 @@
   </style>
 </head>
 <body>
-  <div class="stage">
-    <!-- Ảnh nền tự động đổi theo màn hình ngang / dọc -->
-    <div class="bg-layer" aria-hidden="true"></div>
+  <div id="stage" class="stage is-landscape">
+    <!-- Lớp nền mờ đồng điệu bao quanh khung ảnh -->
+    <div id="bg-ambient" class="bg-ambient" aria-hidden="true"></div>
 
-    <!-- Hiệu ứng lá vàng và trái tym rơi -->
-    <canvas id="particle-canvas"></canvas>
+    <!-- Khung ảnh chính tự co giãn vừa khít 100% màn hình theo chiều ngang/dọc -->
+    <div id="art-frame" class="art-frame">
+      <img id="art-img" class="art-img" alt="Chống mắt chờ ngày Hạnh Nhi có người yêu" />
 
-    <!-- Cụm nút điều khiển nổi -->
-    <div class="floating-controls">
-      <button id="btn-effect" class="ctrl-btn" type="button" title="Đổi hiệu ứng rơi">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-        </svg>
-        <span id="effect-label">Lá &amp; Tym</span>
-      </button>
+      <!-- Cụm đồng hồ đếm ngược SVG khóa tọa độ chính xác trên khung ảnh -->
+      <div class="clock-anchor">
+        <div id="clock-toggle" class="svg-clock-wrapper" title="Chạm để đổi giữa dạng chi tiết và tổng cộng">
+          <svg viewBox="0 0 860 182" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đồng hồ đếm ngược quá hạn từ mốc năm 2020">
+            <defs>
+              <linearGradient id="cardBgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fff8fa" stop-opacity="0.99" />
+                <stop offset="100%" stop-color="#ffe8ef" stop-opacity="0.99" />
+              </linearGradient>
 
-      <button id="btn-music" class="ctrl-btn" type="button" title="Bật hoặc tắt nhạc nền">
-        <span class="music-bars" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </span>
-        <span id="music-label">Bật nhạc</span>
-      </button>
-    </div>
+              <linearGradient id="cardBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff85a8" />
+                <stop offset="50%" stop-color="#ee4d7a" />
+                <stop offset="100%" stop-color="#ff7aa0" />
+              </linearGradient>
 
-    <!-- Thông báo cập nhật tự động -->
-    <div id="update-toast" class="update-toast">Đang cập nhật phiên bản mới...</div>
+              <linearGradient id="innerShine" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+              </linearGradient>
+            </defs>
 
-    <!-- Cụm đồng hồ đếm ngược SVG sắc nét -->
-    <div class="clock-anchor">
-      <div id="clock-toggle" class="svg-clock-wrapper" title="Chạm để đổi giữa dạng chi tiết và tổng cộng">
-        <svg viewBox="0 0 660 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đồng hồ đếm ngược quá hạn từ mốc năm 2020">
-          <defs>
-            <!-- Nền thẻ hồng phấn mềm mại -->
-            <linearGradient id="cardBgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#fff8fa" stop-opacity="0.98" />
-              <stop offset="100%" stop-color="#ffe8ef" stop-opacity="0.98" />
-            </linearGradient>
+            <!-- ==================== THẺ 1: NGÀY ==================== -->
+            <g transform="translate(4, 4)">
+              <rect x="0" y="0" width="248" height="174" rx="26" fill="url(#cardBgGrad)" stroke="url(#cardBorderGrad)" stroke-width="3.5" />
+              <rect x="4" y="4" width="240" height="166" rx="22" fill="none" stroke="url(#innerShine)" stroke-width="2" />
 
-            <!-- Viền hồng chuyển sắc -->
-            <linearGradient id="cardBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ff85a8" />
-              <stop offset="50%" stop-color="#ee4d7a" />
-              <stop offset="100%" stop-color="#ff7aa0" />
-            </linearGradient>
+              <!-- Icon Lịch chi tiết -->
+              <g transform="translate(108, 13)" stroke="#ee4d7a" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="26" height="24" rx="4.5" fill="#fff0f5" />
+                <line x1="3" y1="12" x2="29" y2="12" />
+                <line x1="10" y1="2" x2="10" y2="7" />
+                <line x1="22" y1="2" x2="22" y2="7" />
+                <circle cx="9.5" cy="17.5" r="1.1" fill="#ee4d7a" stroke="none" />
+                <circle cx="16" cy="17.5" r="1.1" fill="#ee4d7a" stroke="none" />
+                <circle cx="22.5" cy="17.5" r="1.1" fill="#ee4d7a" stroke="none" />
+                <circle cx="9.5" cy="23" r="1.1" fill="#ee4d7a" stroke="none" />
+                <circle cx="16" cy="23" r="1.1" fill="#ee4d7a" stroke="none" />
+                <circle cx="22.5" cy="23" r="1.1" fill="#ee4d7a" stroke="none" />
+              </g>
 
-            <!-- Ánh sáng viền trong tinh tế -->
-            <linearGradient id="innerShine" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
-              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
-            </linearGradient>
-          </defs>
+              <!-- Số Ngày âm -->
+              <text id="svg-days" x="124" y="112" text-anchor="middle" fill="#e63e6d" font-size="56" font-weight="700" letter-spacing="-1">-09</text>
 
-          <!-- ==================== THẺ 1: NGÀY ==================== -->
-          <g transform="translate(8, 8)">
-            <rect x="0" y="0" width="190" height="189" rx="28" fill="url(#cardBgGrad)" stroke="url(#cardBorderGrad)" stroke-width="3.5" />
-            <rect x="4" y="4" width="182" height="181" rx="24" fill="none" stroke="url(#innerShine)" stroke-width="2" />
-
-            <!-- Icon Lịch chi tiết -->
-            <g transform="translate(79, 18)" stroke="#ee4d7a" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="5" width="26" height="24" rx="4.5" fill="#fff0f5" />
-              <line x1="3" y1="12" x2="29" y2="12" />
-              <line x1="10" y1="2" x2="10" y2="7" />
-              <line x1="22" y1="2" x2="22" y2="7" />
-              <circle cx="9.5" cy="17.5" r="1.1" fill="#ee4d7a" stroke="none" />
-              <circle cx="16" cy="17.5" r="1.1" fill="#ee4d7a" stroke="none" />
-              <circle cx="22.5" cy="17.5" r="1.1" fill="#ee4d7a" stroke="none" />
-              <circle cx="9.5" cy="23" r="1.1" fill="#ee4d7a" stroke="none" />
-              <circle cx="16" cy="23" r="1.1" fill="#ee4d7a" stroke="none" />
-              <circle cx="22.5" cy="23" r="1.1" fill="#ee4d7a" stroke="none" />
+              <!-- Nhãn Ngày -->
+              <text id="label-days" x="124" y="152" text-anchor="middle" fill="#ee4d7a" font-size="24" font-weight="700">Ngày</text>
             </g>
 
-            <!-- Số Ngày âm -->
-            <text id="svg-days" x="95" y="121" text-anchor="middle" fill="#e63e6d" font-size="56" font-weight="700" letter-spacing="-1">-09</text>
-
-            <!-- Nhãn Ngày -->
-            <text id="label-days" x="95" y="164" text-anchor="middle" fill="#ee4d7a" font-size="25" font-weight="700">Ngày</text>
-          </g>
-
-          <!-- Dấu hai chấm 1 -->
-          <g class="colon-dot">
-            <circle cx="222" cy="84" r="7.5" fill="#ee4d7a" />
-            <circle cx="222" cy="126" r="7.5" fill="#ee4d7a" />
-          </g>
-
-          <!-- ==================== THẺ 2: THÁNG ==================== -->
-          <g transform="translate(246, 8)">
-            <rect x="0" y="0" width="190" height="189" rx="28" fill="url(#cardBgGrad)" stroke="url(#cardBorderGrad)" stroke-width="3.5" />
-            <rect x="4" y="4" width="182" height="181" rx="24" fill="none" stroke="url(#innerShine)" stroke-width="2" />
-
-            <!-- Icon Lịch Tháng chi tiết -->
-            <g transform="translate(79, 18)" stroke="#ee4d7a" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="5" width="26" height="24" rx="4.5" fill="#fff0f5" />
-              <line x1="3" y1="12" x2="29" y2="12" />
-              <line x1="10" y1="2" x2="10" y2="7" />
-              <line x1="22" y1="2" x2="22" y2="7" />
-              <rect x="8.5" y="16" width="4.5" height="4.5" rx="1" fill="#ee4d7a" stroke="none" />
-              <rect x="19" y="16" width="4.5" height="4.5" rx="1" fill="#ee4d7a" stroke="none" />
-              <rect x="8.5" y="22.5" width="4.5" height="3.5" rx="1" fill="#ee4d7a" stroke="none" />
-              <rect x="19" y="22.5" width="4.5" height="3.5" rx="1" fill="#ee4d7a" stroke="none" />
+            <!-- Dấu hai chấm 1 -->
+            <g class="colon-dot">
+              <circle cx="284" cy="74" r="7.5" fill="#ee4d7a" />
+              <circle cx="284" cy="114" r="7.5" fill="#ee4d7a" />
             </g>
 
-            <!-- Số Tháng âm -->
-            <text id="svg-months" x="95" y="121" text-anchor="middle" fill="#e63e6d" font-size="56" font-weight="700" letter-spacing="-1">-02</text>
+            <!-- ==================== THẺ 2: THÁNG ==================== -->
+            <g transform="translate(316, 4)">
+              <rect x="0" y="0" width="248" height="174" rx="26" fill="url(#cardBgGrad)" stroke="url(#cardBorderGrad)" stroke-width="3.5" />
+              <rect x="4" y="4" width="240" height="166" rx="22" fill="none" stroke="url(#innerShine)" stroke-width="2" />
 
-            <!-- Nhãn Tháng -->
-            <text id="label-months" x="95" y="164" text-anchor="middle" fill="#ee4d7a" font-size="25" font-weight="700">Tháng</text>
-          </g>
+              <!-- Icon Lịch Tháng chi tiết -->
+              <g transform="translate(108, 13)" stroke="#ee4d7a" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="26" height="24" rx="4.5" fill="#fff0f5" />
+                <line x1="3" y1="12" x2="29" y2="12" />
+                <line x1="10" y1="2" x2="10" y2="7" />
+                <line x1="22" y1="2" x2="22" y2="7" />
+                <rect x="8.5" y="16" width="4.5" height="4.5" rx="1" fill="#ee4d7a" stroke="none" />
+                <rect x="19" y="16" width="4.5" height="4.5" rx="1" fill="#ee4d7a" stroke="none" />
+                <rect x="8.5" y="22.5" width="4.5" height="3.5" rx="1" fill="#ee4d7a" stroke="none" />
+                <rect x="19" y="22.5" width="4.5" height="3.5" rx="1" fill="#ee4d7a" stroke="none" />
+              </g>
 
-          <!-- Dấu hai chấm 2 -->
-          <g class="colon-dot">
-            <circle cx="460" cy="84" r="7.5" fill="#ee4d7a" />
-            <circle cx="460" cy="126" r="7.5" fill="#ee4d7a" />
-          </g>
+              <!-- Số Tháng âm -->
+              <text id="svg-months" x="124" y="112" text-anchor="middle" fill="#e63e6d" font-size="56" font-weight="700" letter-spacing="-1">-02</text>
 
-          <!-- ==================== THẺ 3: NĂM ==================== -->
-          <g transform="translate(484, 8)">
-            <rect x="0" y="0" width="168" height="189" rx="28" fill="url(#cardBgGrad)" stroke="url(#cardBorderGrad)" stroke-width="3.5" />
-            <rect x="4" y="4" width="160" height="181" rx="24" fill="none" stroke="url(#innerShine)" stroke-width="2" />
-
-            <!-- Icon Đồng hồ chi tiết -->
-            <g transform="translate(68, 18)" stroke="#ee4d7a" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="16" cy="16" r="13.5" fill="#fff0f5" />
-              <polyline points="16 8.5 16 16 21.5 19" />
-              <line x1="16" y1="4.5" x2="16" y2="6" />
-              <line x1="16" y1="26" x2="16" y2="27.5" />
-              <line x1="4.5" y1="16" x2="6" y2="16" />
-              <line x1="26" y1="16" x2="27.5" y2="16" />
+              <!-- Nhãn Tháng -->
+              <text id="label-months" x="124" y="152" text-anchor="middle" fill="#ee4d7a" font-size="24" font-weight="700">Tháng</text>
             </g>
 
-            <!-- Số Năm âm -->
-            <text id="svg-years" x="84" y="121" text-anchor="middle" fill="#e63e6d" font-size="56" font-weight="700" letter-spacing="-1">-06</text>
+            <!-- Dấu hai chấm 2 -->
+            <g class="colon-dot">
+              <circle cx="596" cy="74" r="7.5" fill="#ee4d7a" />
+              <circle cx="596" cy="114" r="7.5" fill="#ee4d7a" />
+            </g>
 
-            <!-- Nhãn Năm -->
-            <text id="label-years" x="84" y="164" text-anchor="middle" fill="#ee4d7a" font-size="25" font-weight="700">Năm</text>
-          </g>
-        </svg>
-      </div>
+            <!-- ==================== THẺ 3: NĂM ==================== -->
+            <g transform="translate(628, 4)">
+              <rect x="0" y="0" width="228" height="174" rx="26" fill="url(#cardBgGrad)" stroke="url(#cardBorderGrad)" stroke-width="3.5" />
+              <rect x="4" y="4" width="220" height="166" rx="22" fill="none" stroke="url(#innerShine)" stroke-width="2" />
 
-      <!-- Thanh đếm giờ phút giây âm trực tiếp -->
-      <div class="live-sub-pill" id="live-sub-text">
-        <span class="live-dot"></span>
-        <span id="sub-timer-content">Mốc 01/10/2020 • -00:-00:-00</span>
+              <!-- Icon Đồng hồ chi tiết -->
+              <g transform="translate(98, 13)" stroke="#ee4d7a" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="16" cy="16" r="13.5" fill="#fff0f5" />
+                <polyline points="16 8.5 16 16 21.5 19" />
+                <line x1="16" y1="4.5" x2="16" y2="6" />
+                <line x1="16" y1="26" x2="16" y2="27.5" />
+                <line x1="4.5" y1="16" x2="6" y2="16" />
+                <line x1="26" y1="16" x2="27.5" y2="16" />
+              </g>
+
+              <!-- Số Năm âm -->
+              <text id="svg-years" x="114" y="112" text-anchor="middle" fill="#e63e6d" font-size="56" font-weight="700" letter-spacing="-1">-06</text>
+
+              <!-- Nhãn Năm -->
+              <text id="label-years" x="114" y="152" text-anchor="middle" fill="#ee4d7a" font-size="24" font-weight="700">Năm</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Thanh đếm giờ phút giây âm trực tiếp -->
+        <div class="live-sub-pill" id="live-sub-text">
+          <span class="live-dot"></span>
+          <span id="sub-timer-content">Mốc 01/10/2020 • -00:-00:-00</span>
+        </div>
       </div>
     </div>
   </div>
+
+  <!-- Hiệu ứng lá vàng và trái tym rơi -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- Cụm nút điều khiển nổi -->
+  <div class="floating-controls">
+    <button id="btn-effect" class="ctrl-btn" type="button" title="Đổi hiệu ứng rơi">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      <span id="effect-label">Lá &amp; Tym</span>
+    </button>
+
+    <button id="btn-music" class="ctrl-btn" type="button" title="Bật hoặc tắt nhạc nền">
+      <span class="music-bars" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <span id="music-label">Bật nhạc</span>
+    </button>
+  </div>
+
+  <!-- Thông báo cập nhật tự động -->
+  <div id="update-toast" class="update-toast">Đang cập nhật phiên bản mới...</div>
 
   <!-- Khung nhúng YouTube ẩn để phát nhạc nền -->
   <div id="yt-player-container">
@@ -442,7 +453,7 @@
     /* =====================================================================
        1. CẤU HÌNH PHIÊN BẢN & TỰ ĐỘNG CẬP NHẬT KHI CÓ BẢN MỚI TRÊN GITHUB
     ===================================================================== */
-    const APP_VERSION = '1.0.2';
+    const APP_VERSION = '1.0.3';
     const TARGET_DATE = new Date('2020-10-01T00:00:00+07:00');
     const YOUTUBE_VIDEO_ID = 't6xPz-JtL7o';
     const YOUTUBE_START_SECONDS = 1;
@@ -492,7 +503,96 @@
     });
 
     /* =====================================================================
-       2. BỘ ĐẾM NGƯỢC TỪ MỐC NĂM 2020 (HIỂN THỊ DẠNG SỐ ÂM KHI ĐÃ QUÁ HẠN)
+       2. TỰ ĐỘNG CĂN CHỈNH KHUNG ẢNH VỪA KHÍT 100% MÀN HÌNH (KHÔNG CẮT NỀN)
+    ===================================================================== */
+    const stageEl = document.getElementById('stage');
+    const artImgEl = document.getElementById('art-img');
+    const bgAmbientEl = document.getElementById('bg-ambient');
+
+    const IMAGE_CANDIDATES = {
+      landscape: ['bg-landscape.png', 'bg-landscape.png.png'],
+      portrait: ['bg-portrait.png', 'bg-portrait.png.png']
+    };
+
+    const imageCache = {
+      landscape: { src: null, width: 2048, height: 938, loaded: false },
+      portrait: { src: null, width: 1080, height: 2340, loaded: false }
+    };
+
+    let activeOrientation = null;
+
+    function resolveOrientationImage(mode, index = 0) {
+      const list = IMAGE_CANDIDATES[mode];
+      if (index >= list.length) return;
+
+      const candidateSrc = list[index];
+      const probe = new Image();
+      probe.onload = () => {
+        imageCache[mode] = {
+          src: candidateSrc,
+          width: probe.naturalWidth || imageCache[mode].width,
+          height: probe.naturalHeight || imageCache[mode].height,
+          loaded: true
+        };
+        if (activeOrientation === mode) {
+          applyOrientationAssets(mode);
+          fitStageToScreen();
+        }
+      };
+      probe.onerror = () => {
+        resolveOrientationImage(mode, index + 1);
+      };
+      probe.src = candidateSrc;
+    }
+
+    function applyOrientationAssets(mode) {
+      const info = imageCache[mode];
+      const chosenSrc = info.src || IMAGE_CANDIDATES[mode][0];
+      if (artImgEl.getAttribute('src') !== chosenSrc) {
+        artImgEl.setAttribute('src', chosenSrc);
+      }
+      bgAmbientEl.style.backgroundImage = `url('${chosenSrc}')`;
+    }
+
+    function fitStageToScreen() {
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = document.documentElement.clientHeight || window.innerHeight;
+      const mode = vw >= vh ? 'landscape' : 'portrait';
+
+      if (activeOrientation !== mode) {
+        activeOrientation = mode;
+        stageEl.classList.toggle('is-landscape', mode === 'landscape');
+        stageEl.classList.toggle('is-portrait', mode === 'portrait');
+        applyOrientationAssets(mode);
+      }
+
+      const info = imageCache[mode];
+      const scale = Math.min(vw / info.width, vh / info.height);
+      const fittedW = Math.round(info.width * scale);
+      const fittedH = Math.round(info.height * scale);
+
+      document.documentElement.style.setProperty('--frame-w', `${fittedW}px`);
+      document.documentElement.style.setProperty('--frame-h', `${fittedH}px`);
+    }
+
+    // Tải trước cả 2 ảnh ngang và dọc để xoay màn hình chuyển đổi tức thì
+    resolveOrientationImage('landscape');
+    resolveOrientationImage('portrait');
+    fitStageToScreen();
+
+    window.addEventListener('resize', fitStageToScreen);
+    window.addEventListener('orientationchange', () => {
+      setTimeout(fitStageToScreen, 60);
+      setTimeout(fitStageToScreen, 250);
+    });
+
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(() => fitStageToScreen());
+      ro.observe(document.documentElement);
+    }
+
+    /* =====================================================================
+       3. BỘ ĐẾM NGƯỢC TỪ MỐC NĂM 2020 (HIỂN THỊ DẠNG SỐ ÂM KHI ĐÃ QUÁ HẠN)
     ===================================================================== */
     let showCumulativeMode = false;
 
@@ -560,8 +660,8 @@
         const totalDaysStr = formatSignedNumberVN(totalDays, isOverdue);
         const totalMonthsStr = formatSignedNumberVN(totalMonths, isOverdue);
 
-        elDays.setAttribute('font-size', totalDaysStr.length >= 6 ? '38' : '44');
-        elMonths.setAttribute('font-size', totalMonthsStr.length >= 4 ? '48' : '54');
+        elDays.setAttribute('font-size', totalDaysStr.length >= 6 ? '42' : '48');
+        elMonths.setAttribute('font-size', totalMonthsStr.length >= 4 ? '50' : '56');
         elYears.setAttribute('font-size', '56');
 
         elDays.textContent = totalDaysStr;
@@ -590,7 +690,7 @@
     setInterval(updateCountdown, 1000);
 
     /* =====================================================================
-       3. NHẠC NỀN YOUTUBE AUTOPLAY
+       4. NHẠC NỀN YOUTUBE AUTOPLAY
     ===================================================================== */
     let ytPlayer = null;
     let isMusicPlaying = false;
@@ -680,7 +780,7 @@
     });
 
     /* =====================================================================
-       4. HIỆU ỨNG TRÁI TYM VÀ LÁ PHONG VÀNG RƠI MỀM MẠI
+       5. HIỆU ỨNG TRÁI TYM VÀ LÁ PHONG VÀNG RƠI MỀM MẠI
     ===================================================================== */
     const canvas = document.getElementById('particle-canvas');
     const ctx = canvas.getContext('2d');
