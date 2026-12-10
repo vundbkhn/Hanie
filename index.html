@@ -19,8 +19,8 @@
       --pink-deep: #e03568;
       --pink-border: #f46c93;
       --frame-w: 100vw;
-      --frame-h: 100dvh;
-      --frame-offset-y: 0px;
+      --frame-h: 100vh;
+      --frame-top: 0px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
@@ -40,69 +40,99 @@
       height: 100%;
       overflow: hidden;
       font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at 50% 42%, #ffe8ef 0%, #fbd0de 52%, #f5b6ca 100%);
+      background-color: #f7c3d4;
     }
 
-    /* Sân khấu chính căn chỉnh toàn màn hình */
+    /* Sân khấu phủ kín toàn bộ màn hình thực tế, loại bỏ hoàn toàn vệt trắng */
     .stage {
       position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100vw;
+      height: 100vh;
+      min-height: 100dvh;
       overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background:
+        radial-gradient(ellipse at 25% 18%, #fff0f5 0%, rgba(255, 240, 245, 0) 58%),
+        radial-gradient(ellipse at 80% 85%, #f3a8c1 0%, rgba(243, 168, 193, 0) 62%),
+        linear-gradient(180deg, #fde2eb 0%, #f8c6d7 52%, #f3b1c7 100%);
     }
 
-    /* Nền chuyển sắc hồng phấn liền mạch cho các màn hình tỷ lệ rộng hơn ảnh */
-    .bg-backdrop {
+    /* Lớp nền mờ đồng điệu tự động theo ảnh đang hiển thị */
+    .bg-ambient {
       position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(ellipse at 25% 20%, rgba(255, 241, 246, 0.9) 0%, transparent 55%),
-        radial-gradient(ellipse at 78% 82%, rgba(244, 165, 191, 0.65) 0%, transparent 60%),
-        linear-gradient(180deg, #fde3ec 0%, #f9cad9 50%, #f4b3c8 100%);
+      inset: -40px;
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: cover;
+      filter: blur(32px) saturate(1.08) brightness(1.02);
+      opacity: 0.85;
       z-index: 1;
       pointer-events: none;
+      transform: translateZ(0);
     }
 
-    /* Khung ảnh chính co giãn thông minh theo từng thiết bị */
+    /* Khung chứa ảnh chính căn tọa độ chính xác */
     .art-frame {
-      position: relative;
+      position: absolute;
+      left: 50%;
+      top: var(--frame-top);
       width: var(--frame-w);
       height: var(--frame-h);
-      transform: translate3d(0, var(--frame-offset-y), 0);
+      transform: translate3d(-50%, 0, 0);
       z-index: 3;
-      flex-shrink: 0;
       will-change: transform;
     }
 
-    /* Làm mềm siêu nhẹ biên trên dưới khi hiển thị trên màn hình tỷ lệ 16:9 hoặc iPad */
-    .art-frame.soft-edge-y {
+    /* Làm mềm biên trái phải khi hiển thị dọc trong khung Safari có thanh công cụ */
+    .art-frame.feather-x {
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(0, 0, 0, 0.82) 3%,
+        #000000 7%,
+        #000000 93%,
+        rgba(0, 0, 0, 0.82) 97%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(0, 0, 0, 0.82) 3%,
+        #000000 7%,
+        #000000 93%,
+        rgba(0, 0, 0, 0.82) 97%,
+        transparent 100%
+      );
+    }
+
+    /* Làm mềm biên trên dưới khi tỷ lệ màn hình cao hơn ảnh */
+    .art-frame.feather-y {
       -webkit-mask-image: linear-gradient(
         to bottom,
         transparent 0%,
-        rgba(0, 0, 0, 0.75) 1.5%,
-        #000000 4%,
-        #000000 96%,
-        rgba(0, 0, 0, 0.75) 98.5%,
+        rgba(0, 0, 0, 0.82) 2%,
+        #000000 5.5%,
+        #000000 94.5%,
+        rgba(0, 0, 0, 0.82) 98%,
         transparent 100%
       );
       mask-image: linear-gradient(
         to bottom,
         transparent 0%,
-        rgba(0, 0, 0, 0.75) 1.5%,
-        #000000 4%,
-        #000000 96%,
-        rgba(0, 0, 0, 0.75) 98.5%,
+        rgba(0, 0, 0, 0.82) 2%,
+        #000000 5.5%,
+        #000000 94.5%,
+        rgba(0, 0, 0, 0.82) 98%,
         transparent 100%
       );
     }
 
     /* Bo góc mềm mại khi hiển thị dọc trên iPad A16 */
     .art-frame.ipad-portrait-card {
-      border-radius: 22px;
+      border-radius: 20px;
       overflow: hidden;
       box-shadow: 0 14px 40px rgba(217, 56, 103, 0.18);
     }
@@ -280,7 +310,7 @@
       height: calc(var(--frame-w) * 0.0185);
     }
 
-    /* Canvas hiệu ứng lá vàng và trái tym tăng tốc GPU */
+    /* Canvas hiệu ứng lá vàng và trái tym tăng tốc phần cứng GPU */
     #particle-canvas {
       position: fixed;
       inset: 0;
@@ -288,12 +318,14 @@
       height: 100%;
       pointer-events: none;
       z-index: 15;
+      will-change: transform;
+      transform: translateZ(0);
     }
 
-    /* Cụm nút điều khiển nổi gọn gàng tránh vùng Dynamic Island và tiêu đề */
+    /* Cụm nút điều khiển nổi gọn gàng tránh đè lên tiêu đề */
     .floating-controls {
       position: fixed;
-      top: calc(var(--safe-top) + 10px);
+      top: calc(var(--safe-top) + 8px);
       right: calc(var(--safe-right) + 12px);
       z-index: 30;
       display: flex;
@@ -301,20 +333,20 @@
     }
 
     .ctrl-btn {
-      height: 32px;
+      height: 30px;
       padding: 0 11px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.85);
-      background: rgba(238, 77, 122, 0.82);
+      background: rgba(238, 77, 122, 0.78);
       color: #ffffff;
       font-family: inherit;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       gap: 5px;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(217, 56, 103, 0.22);
+      box-shadow: 0 4px 12px rgba(217, 56, 103, 0.2);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       transition: transform 0.18s ease;
@@ -325,29 +357,29 @@
     }
 
     .ctrl-btn svg {
-      width: 13px;
-      height: 13px;
+      width: 12px;
+      height: 12px;
       flex-shrink: 0;
     }
 
-    /* Thu gọn nút trên màn hình dọc iPhone để không chạm chữ tiêu đề */
+    /* Thu gọn nút trên màn hình dọc điện thoại để không chạm chữ tiêu đề */
     @media (orientation: portrait) and (max-width: 480px) {
       .floating-controls {
-        top: calc(var(--safe-top) + 6px);
+        top: calc(var(--safe-top) + 2px);
         right: 8px;
-        gap: 5px;
-      }
-
-      .ctrl-btn {
-        height: 27px;
-        padding: 0 9px;
-        font-size: 10.5px;
         gap: 4px;
       }
 
+      .ctrl-btn {
+        height: 23px;
+        padding: 0 8px;
+        font-size: 9.5px;
+        gap: 3px;
+      }
+
       .ctrl-btn svg {
-        width: 11px;
-        height: 11px;
+        width: 10px;
+        height: 10px;
       }
     }
 
@@ -355,14 +387,14 @@
       display: inline-flex;
       align-items: flex-end;
       gap: 2px;
-      height: 10px;
+      height: 9px;
     }
 
     .music-bars span {
       width: 2px;
       background: #fff;
       border-radius: 2px;
-      height: 4px;
+      height: 3px;
     }
 
     .ctrl-btn.playing .music-bars span:nth-child(1) {
@@ -377,13 +409,13 @@
 
     @keyframes eqBar {
       0%, 100% { height: 3px; }
-      50% { height: 10px; }
+      50% { height: 9px; }
     }
 
     /* Thông báo tự cập nhật phiên bản mới */
     .update-toast {
       position: fixed;
-      top: calc(var(--safe-top) + 48px);
+      top: calc(var(--safe-top) + 42px);
       left: 50%;
       transform: translateX(-50%) translateY(-16px);
       z-index: 50;
@@ -420,11 +452,12 @@
 </head>
 <body>
   <div id="stage" class="stage is-landscape">
-    <div class="bg-backdrop" aria-hidden="true"></div>
+    <!-- Lớp nền mờ đồng điệu tràn kín toàn bộ màn hình -->
+    <div id="bg-ambient" class="bg-ambient" aria-hidden="true"></div>
 
-    <!-- Khung ảnh chính tự căn chỉnh theo PC, iPad A16 và iPhone 19.5:9 -->
+    <!-- Khung ảnh chính tự phân tách PC 16:9, iPad A16 và iPhone -->
     <div id="art-frame" class="art-frame">
-      <img id="art-img" class="art-img" alt="Chống mắt chờ ngày Hạnh Nhi có người yêu" />
+      <img id="art-img" class="art-img" alt="CHỐNG MẮT CHỜ NGÀY HẠNH NHI CÓ NGƯỜI YÊU" />
 
       <!-- Cụm đồng hồ đếm ngược khóa tọa độ chuẩn xác -->
       <div class="clock-anchor">
@@ -531,7 +564,7 @@
     /* =====================================================================
        1. CẤU HÌNH PHIÊN BẢN & TỰ ĐỘNG CẬP NHẬT KHI CÓ BẢN MỚI TRÊN GITHUB
     ===================================================================== */
-    const APP_VERSION = '1.0.6';
+    const APP_VERSION = '1.0.7';
     const TARGET_DATE = new Date('2020-10-01T00:00:00+07:00');
     const YOUTUBE_VIDEO_ID = 't6xPz-JtL7o';
     const YOUTUBE_START_SECONDS = 1;
@@ -581,133 +614,166 @@
     });
 
     /* =====================================================================
-       2. TỰ ĐỘNG CĂN CHỈNH CHUẨN XÁC CHO PC 16:9, IPAD A16 & IPHONE 19.5:9
+       2. CHỌN ẢNH NỀN THEO THIẾT BỊ (Bg-169.png / bg-landscape.png / bg-portrait.png)
+          VÀ CĂN CHỈNH HIỂN THỊ ĐỦ 100% CHI TIẾT TRÊN SAFARI IPHONE, IPAD, PC
     ===================================================================== */
     const stageEl = document.getElementById('stage');
     const artFrameEl = document.getElementById('art-frame');
     const artImgEl = document.getElementById('art-img');
+    const bgAmbientEl = document.getElementById('bg-ambient');
 
     const IMAGE_CANDIDATES = {
-      landscape: ['bg-landscape.png', 'bg-landscape.png.png'],
-      portrait: ['bg-portrait.png', 'bg-portrait.png.png']
+      'landscape-169': ['Bg-169.png', 'bg-169.png', 'Bg-169.png.png', 'bg-169.png.png', 'bg-landscape.png', 'bg-landscape.png.png'],
+      'landscape-phone': ['bg-landscape.png', 'bg-landscape.png.png'],
+      'portrait': ['bg-portrait.png', 'bg-portrait.png.png']
     };
 
     const imageCache = {
-      landscape: { src: null, width: 2048, height: 938, loaded: false },
-      portrait: { src: null, width: 1080, height: 2340, loaded: false }
+      'landscape-169': { src: null, width: 1920, height: 1080, loaded: false },
+      'landscape-phone': { src: null, width: 2048, height: 938, loaded: false },
+      'portrait': { src: null, width: 1080, height: 2340, loaded: false }
     };
 
-    let activeOrientation = null;
+    let activeBucket = null;
 
-    function resolveOrientationImage(mode, index = 0) {
-      const list = IMAGE_CANDIDATES[mode];
+    function resolveBucketImage(bucket, index = 0) {
+      const list = IMAGE_CANDIDATES[bucket];
       if (index >= list.length) return;
 
       const candidateSrc = list[index];
       const probe = new Image();
       probe.onload = () => {
-        imageCache[mode] = {
+        imageCache[bucket] = {
           src: candidateSrc,
-          width: probe.naturalWidth || imageCache[mode].width,
-          height: probe.naturalHeight || imageCache[mode].height,
+          width: probe.naturalWidth || imageCache[bucket].width,
+          height: probe.naturalHeight || imageCache[bucket].height,
           loaded: true
         };
-        if (activeOrientation === mode) {
-          applyOrientationAssets(mode);
+        if (activeBucket === bucket) {
+          applyBucketAssets(bucket);
           fitStageToScreen();
         }
       };
       probe.onerror = () => {
-        resolveOrientationImage(mode, index + 1);
+        resolveBucketImage(bucket, index + 1);
       };
       probe.src = candidateSrc;
     }
 
-    function applyOrientationAssets(mode) {
-      const info = imageCache[mode];
-      const chosenSrc = info.src || IMAGE_CANDIDATES[mode][0];
+    function applyBucketAssets(bucket) {
+      const info = imageCache[bucket];
+      const chosenSrc = info.src || IMAGE_CANDIDATES[bucket][0];
       if (artImgEl.getAttribute('src') !== chosenSrc) {
         artImgEl.setAttribute('src', chosenSrc);
       }
+      bgAmbientEl.style.backgroundImage = `url('${chosenSrc}')`;
+    }
+
+    function getRealSafeInsets() {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);pointer-events:none;visibility:hidden;';
+      document.body.appendChild(probe);
+      const rect = probe.getBoundingClientRect();
+      const topInset = Math.max(0, Math.round(rect.top));
+      const bottomInset = Math.max(0, Math.round(window.innerHeight - rect.bottom));
+      document.body.removeChild(probe);
+      return { topInset, bottomInset };
     }
 
     function fitStageToScreen() {
-      const vw = (window.visualViewport && window.visualViewport.width) || document.documentElement.clientWidth || window.innerWidth;
-      const vh = (window.visualViewport && window.visualViewport.height) || document.documentElement.clientHeight || window.innerHeight;
-      const mode = vw >= vh ? 'landscape' : 'portrait';
+      const vw = Math.round((window.visualViewport && window.visualViewport.width) || document.documentElement.clientWidth || window.innerWidth);
+      const vh = Math.round((window.visualViewport && window.visualViewport.height) || document.documentElement.clientHeight || window.innerHeight);
+      const isLandscape = vw >= vh;
+      const aspect = vw / Math.max(1, vh);
 
-      if (activeOrientation !== mode) {
-        activeOrientation = mode;
-        stageEl.classList.toggle('is-landscape', mode === 'landscape');
-        stageEl.classList.toggle('is-portrait', mode === 'portrait');
-        applyOrientationAssets(mode);
+      // Phân loại thiết bị:
+      // - Màn dọc (iPhone / iPad dọc): 'portrait'
+      // - iPhone nằm ngang (tỷ lệ dài >= 1.88 hoặc chiều cao ngang <= 480pt): 'landscape-phone' -> bg-landscape.png
+      // - PC 16:9, Laptop, iPad ngang: 'landscape-169' -> Bg-169.png
+      let bucket = 'portrait';
+      if (isLandscape) {
+        const isPhoneLandscape = aspect >= 1.88 || vh <= 480;
+        bucket = isPhoneLandscape ? 'landscape-phone' : 'landscape-169';
       }
 
-      const info = imageCache[mode];
-      const imgRatio = info.width / info.height;
-      const viewRatio = vw / vh;
+      if (activeBucket !== bucket) {
+        activeBucket = bucket;
+        stageEl.classList.toggle('is-landscape', isLandscape);
+        stageEl.classList.toggle('is-portrait', !isLandscape);
+        applyBucketAssets(bucket);
+      }
+
+      const info = imageCache[bucket];
+      const { topInset, bottomInset } = getRealSafeInsets();
 
       let fittedW = vw;
       let fittedH = vh;
-      let offsetY = 0;
-      let useSoftEdgeY = false;
+      let frameTop = 0;
+      let useFeatherX = false;
+      let useFeatherY = false;
       let useIpadCard = false;
 
-      if (mode === 'portrait') {
-        // Phân biệt điện thoại tỷ lệ dài (iPhone 16 / 16 Pro / 16 Pro Max 19.5:9) với iPad A16 dựng dọc (820x1180)
+      if (!isLandscape) {
         const isPhonePortrait = vw <= 520;
 
         if (isPhonePortrait) {
-          // Luôn tràn 100% chiều ngang trên iPhone Safari để không bao giờ bị hở hai viền bên
-          fittedW = Math.round(vw);
-          const idealH = Math.round(vw / imgRatio);
+          // Vùng an toàn hiển thị thực tế trên iPhone Safari:
+          // Chừa vùng Dynamic Island phía trên (59pt iPhone 16, 62pt iPhone 16 Pro/Max)
+          // và giữ trọn vẹn phần đồng hồ + hoa phía trên thanh công cụ Safari dưới đáy
+          const safeTopPad = topInset > 0 ? Math.max(0, topInset - 14) : 0;
+          const safeBottomPad = bottomInset > 0 ? Math.round(bottomInset * 0.45) : 0;
+          const availH = Math.max(300, vh - safeTopPad - safeBottomPad);
 
-          if (vh >= idealH - 4) {
-            // Chế độ toàn màn hình PWA hoặc Safari đã ẩn thanh công cụ
-            fittedH = Math.round(vh);
-            offsetY = 0;
-          } else {
-            // Chế độ Safari đang mở thanh địa chỉ dưới: tận dụng vùng biên trang trí trên/dưới
-            // để cả tiêu đề dưới Dynamic Island lẫn 3 thẻ đồng hồ trên thanh Safari đều hiển thị trọn vẹn
-            const minSafeH = Math.max(vh, Math.round(idealH * 0.94));
-            fittedH = minSafeH;
-            const overflowH = fittedH - vh;
-            offsetY = -Math.round(overflowH * 0.42);
-          }
-        } else {
-          // iPad A16 dựng dọc (820 x 1180 pt): hiển thị trọn vẹn 100% chiều cao khung ảnh
-          const scale = Math.min(vw / info.width, vh / info.height);
+          const scale = Math.min(vw / info.width, availH / info.height);
           fittedW = Math.round(info.width * scale);
           fittedH = Math.round(info.height * scale);
+          frameTop = Math.round(safeTopPad + (availH - fittedH) * 0.5);
+
+          useFeatherX = vw - fittedW > 8;
+        } else {
+          // iPad A16 dựng dọc (820 x 1180 pt): không có Dynamic Island, hiển thị trọn vẹn chiều cao
+          const padY = 16;
+          const availH = vh - padY * 2;
+          const scale = Math.min(vw / info.width, availH / info.height);
+          fittedW = Math.round(info.width * scale);
+          fittedH = Math.round(info.height * scale);
+          frameTop = Math.round((vh - fittedH) * 0.5);
           useIpadCard = true;
         }
       } else {
-        // Màn hình ngang: PC Full HD 1920x1080 (16:9) và iPad A16 xoay ngang (1180x820 pt)
+        // PC Full HD 16:9 (Bg-169.png), iPad A16 xoay ngang (Bg-169.png) hoặc iPhone xoay ngang (bg-landscape.png)
         const scale = Math.min(vw / info.width, vh / info.height);
         fittedW = Math.round(info.width * scale);
         fittedH = Math.round(info.height * scale);
-        useSoftEdgeY = vh - fittedH > 8;
+        frameTop = Math.round((vh - fittedH) * 0.5);
+
+        useFeatherY = vh - fittedH > 8;
+        useFeatherX = vw - fittedW > 8 && !useFeatherY;
       }
 
       document.documentElement.style.setProperty('--frame-w', `${fittedW}px`);
       document.documentElement.style.setProperty('--frame-h', `${fittedH}px`);
-      document.documentElement.style.setProperty('--frame-offset-y', `${offsetY}px`);
+      document.documentElement.style.setProperty('--frame-top', `${frameTop}px`);
 
-      artFrameEl.classList.toggle('soft-edge-y', useSoftEdgeY);
+      artFrameEl.classList.toggle('feather-x', useFeatherX);
+      artFrameEl.classList.toggle('feather-y', useFeatherY);
       artFrameEl.classList.toggle('ipad-portrait-card', useIpadCard);
     }
 
-    resolveOrientationImage('landscape');
-    resolveOrientationImage('portrait');
+    // Tải trước cả 3 bộ ảnh nền để xoay màn hình chuyển đổi tức thì
+    resolveBucketImage('landscape-169');
+    resolveBucketImage('landscape-phone');
+    resolveBucketImage('portrait');
     fitStageToScreen();
 
     window.addEventListener('resize', fitStageToScreen);
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', fitStageToScreen);
+      window.visualViewport.addEventListener('scroll', fitStageToScreen);
     }
     window.addEventListener('orientationchange', () => {
       setTimeout(fitStageToScreen, 80);
-      setTimeout(fitStageToScreen, 260);
+      setTimeout(fitStageToScreen, 280);
     });
 
     /* =====================================================================
@@ -907,7 +973,7 @@
     function resizeParticleCanvas() {
       viewW = window.innerWidth;
       viewH = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(viewW * dpr);
       canvas.height = Math.round(viewH * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -916,7 +982,6 @@
     resizeParticleCanvas();
     window.addEventListener('resize', resizeParticleCanvas);
 
-    // Dựng sẵn ảnh mẫu (Sprite) một lần duy nhất để vẽ lại bằng GPU không gây giật lag
     function createHeartSprite(c1, c2) {
       const spriteSize = 64;
       const off = document.createElement('canvas');
@@ -1003,7 +1068,7 @@
 
         this.x = Math.random() * viewW;
         this.y = initial ? Math.random() * viewH : -32 - Math.random() * 80;
-        const baseScale = this.type === 'heart' ? 0.36 + Math.random() * 0.36 : 0.42 + Math.random() * 0.42;
+        const baseScale = this.type === 'heart' ? 0.36 + Math.random() * 0.34 : 0.42 + Math.random() * 0.4;
         this.drawSize = 64 * baseScale;
         this.halfSize = this.drawSize * 0.5;
         this.speedY = 38 + Math.random() * 55;
@@ -1039,7 +1104,7 @@
       }
     }
 
-    const PARTICLE_COUNT = viewW < 640 ? 20 : 30;
+    const PARTICLE_COUNT = viewW < 640 ? 18 : 28;
     const particles = Array.from({ length: PARTICLE_COUNT }, () => new FallingParticle(true));
 
     btnEffect.addEventListener('click', (e) => {
