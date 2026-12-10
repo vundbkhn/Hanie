@@ -57,10 +57,10 @@
       z-index: 1;
     }
 
-    /* Màn hình ngang (Landscape) */
+    /* Màn hình ngang (Landscape) - Tự nhận cả bg-landscape.png và bg-landscape.png.png */
     @media (orientation: landscape) {
       .bg-layer {
-        background-image: url('bg-landscape.png');
+        background-image: url('bg-landscape.png'), url('bg-landscape.png.png');
         background-position: left center;
       }
 
@@ -76,10 +76,10 @@
       }
     }
 
-    /* Màn hình dọc (Portrait) */
+    /* Màn hình dọc (Portrait) - Tự nhận cả bg-portrait.png và bg-portrait.png.png */
     @media (orientation: portrait) {
       .bg-layer {
-        background-image: url('bg-portrait.png');
+        background-image: url('bg-portrait.png'), url('bg-portrait.png.png');
         background-position: center top;
       }
 
@@ -96,7 +96,7 @@
       }
     }
 
-    /* Tinh chỉnh cho màn hình ngang tỷ lệ gần vuông (như iPad ngang) */
+    /* Tinh chỉnh cho màn hình ngang tỷ lệ gần vuông */
     @media (orientation: landscape) and (max-aspect-ratio: 16/10) {
       .clock-anchor {
         right: 3%;
@@ -441,9 +441,8 @@
   <script>
     /* =====================================================================
        1. CẤU HÌNH PHIÊN BẢN & TỰ ĐỘNG CẬP NHẬT KHI CÓ BẢN MỚI TRÊN GITHUB
-       (Mỗi khi chỉnh sửa code trên GitHub, bạn chỉ cần tăng số APP_VERSION)
     ===================================================================== */
-    const APP_VERSION = '1.0.1';
+    const APP_VERSION = '1.0.2';
     const TARGET_DATE = new Date('2020-10-01T00:00:00+07:00');
     const YOUTUBE_VIDEO_ID = 't6xPz-JtL7o';
     const YOUTUBE_START_SECONDS = 1;
@@ -485,7 +484,6 @@
       }
     }
 
-    // Kiểm tra bản mới định kỳ mỗi 30 giây và khi người dùng quay lại tab
     setInterval(checkForNewVersion, 30000);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
@@ -525,7 +523,6 @@
       const end = isOverdue ? now : TARGET_DATE;
       const absDiffMs = Math.abs(rawDiffMs);
 
-      // Tính chính xác Năm - Tháng - Ngày theo lịch
       let years = end.getFullYear() - start.getFullYear();
       let months = end.getMonth() - start.getMonth();
       let days = end.getDate() - start.getDate();
@@ -593,7 +590,7 @@
     setInterval(updateCountdown, 1000);
 
     /* =====================================================================
-       3. NHẠC NỀN YOUTUBE AUTOPLAY (https://www.youtube.com/watch?v=t6xPz-JtL7o&t=1s)
+       3. NHẠC NỀN YOUTUBE AUTOPLAY
     ===================================================================== */
     let ytPlayer = null;
     let isMusicPlaying = false;
@@ -613,7 +610,6 @@
       }
     }
 
-    // Tải thư viện YouTube IFrame API
     const ytScript = document.createElement('script');
     ytScript.src = 'https://www.youtube.com/iframe_api';
     document.head.appendChild(ytScript);
@@ -654,7 +650,6 @@
       });
     };
 
-    // Tự động mở khóa phát nhạc ngay lần chạm đầu tiên nếu trình duyệt chặn autoplay có tiếng
     function unlockAudioOnFirstGesture() {
       if (ytPlayer && typeof ytPlayer.playVideo === 'function' && !isMusicPlaying && !userPausedManually) {
         ytPlayer.unMute();
@@ -782,7 +777,6 @@
         grad.addColorStop(1, this.colors[1]);
         ctx.fillStyle = grad;
 
-        // Vẽ lá phong thu 5 thùy mềm mại
         ctx.beginPath();
         ctx.moveTo(0, -s);
         ctx.lineTo(s * 0.24, -s * 0.38);
