@@ -15,24 +15,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
 
-  <script>
-    (function injectStandaloneManifest() {
-      const manifest = {
-        name: 'Chống mắt chờ ngày Hạnh Nhi có người yêu',
-        short_name: 'Hạnh Nhi',
-        start_url: window.location.href,
-        display: 'standalone',
-        background_color: '#fbd2df',
-        theme_color: '#ee4d7a'
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = URL.createObjectURL(blob);
-      document.head.appendChild(link);
-    })();
-  </script>
-
   <style>
     :root {
       --pink-primary: #ee4d7a;
@@ -63,7 +45,7 @@
       background-color: #fbd2df;
     }
 
-    /* Sân khấu nền hồng phấn đồng bộ sắc độ ảnh, không dùng blur gây nhòe */
+    /* Sân khấu nền hồng phấn đồng bộ sắc độ */
     .stage {
       position: fixed;
       inset: 0;
@@ -77,7 +59,7 @@
         linear-gradient(180deg, #fee6ee 0%, #fbd2df 52%, #f7bdd0 100%);
     }
 
-    /* Khung ảnh chính sắc nét 100%, không cắt lẹm và không làm mờ cạnh */
+    /* Khung ảnh chính sắc nét, không cắt lẹm và không viền thừa trên PC */
     .art-frame {
       position: absolute;
       left: 50%;
@@ -90,9 +72,10 @@
       will-change: transform;
     }
 
-    .art-frame.framed-card {
+    /* Chỉ bo góc nhẹ khi hiển thị dạng thẻ dọc trên màn hình di động */
+    .art-frame.portrait-card {
       border-radius: 18px;
-      box-shadow: 0 10px 32px rgba(217, 56, 103, 0.16);
+      box-shadow: 0 10px 30px rgba(217, 56, 103, 0.16);
     }
 
     .art-img {
@@ -268,7 +251,7 @@
       height: calc(var(--frame-w) * 0.0185);
     }
 
-    /* Canvas hiệu ứng lá vàng và trái tym tăng tốc phần cứng GPU */
+    /* Canvas hiệu ứng lá vàng và trái tym tăng tốc GPU */
     #particle-canvas {
       position: fixed;
       inset: 0;
@@ -280,34 +263,38 @@
       transform: translateZ(0);
     }
 
-    /* Cụm nút điều khiển nổi góc trên phải */
+    /* Cụm nút điều khiển nổi góc trên phải khi ở màn hình ngang */
     .floating-controls {
       position: fixed;
-      top: calc(var(--safe-top) + 8px);
-      right: calc(var(--safe-right) + 12px);
+      top: calc(var(--safe-top) + 12px);
+      right: calc(var(--safe-right) + 16px);
       z-index: 30;
       display: flex;
-      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
     .ctrl-btn {
-      height: 30px;
-      padding: 0 11px;
+      height: 32px;
+      padding: 0 13px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      background: rgba(238, 77, 122, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: rgba(238, 77, 122, 0.85);
       color: #ffffff;
       font-family: inherit;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      justify-content: center;
+      gap: 6px;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(217, 56, 103, 0.2);
+      box-shadow: 0 4px 12px rgba(217, 56, 103, 0.22);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       transition: transform 0.18s ease;
+      white-space: nowrap;
     }
 
     .ctrl-btn:active {
@@ -315,28 +302,31 @@
     }
 
     .ctrl-btn svg {
-      width: 12px;
-      height: 12px;
+      width: 13px;
+      height: 13px;
       flex-shrink: 0;
     }
 
-    @media (orientation: portrait) and (max-width: 480px) {
+    /* Căn giữa 2 nút nhạc và hiệu ứng lá, trái tim ở chế độ màn hình dọc */
+    @media (orientation: portrait) {
       .floating-controls {
         top: calc(var(--safe-top) + 4px);
-        right: 8px;
-        gap: 4px;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        gap: 8px;
       }
 
       .ctrl-btn {
-        height: 24px;
-        padding: 0 8px;
-        font-size: 9.5px;
-        gap: 3px;
+        height: 26px;
+        padding: 0 11px;
+        font-size: 11px;
+        gap: 5px;
       }
 
       .ctrl-btn svg {
-        width: 10px;
-        height: 10px;
+        width: 11px;
+        height: 11px;
       }
     }
 
@@ -344,7 +334,7 @@
       display: inline-flex;
       align-items: flex-end;
       gap: 2px;
-      height: 9px;
+      height: 10px;
     }
 
     .music-bars span {
@@ -366,168 +356,7 @@
 
     @keyframes eqBar {
       0%, 100% { height: 3px; }
-      50% { height: 9px; }
-    }
-
-    /* =====================================================================
-       POPUP BẬT FULL MÀN HÌNH TRÊN IPHONE
-    ===================================================================== */
-    .fs-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background: rgba(65, 18, 36, 0.52);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      animation: fadeInModal 0.28s ease;
-    }
-
-    .fs-modal-backdrop.show {
-      display: flex;
-    }
-
-    @keyframes fadeInModal {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    .fs-modal-card {
-      width: 100%;
-      max-width: 340px;
-      background: linear-gradient(180deg, #ffffff 0%, #fff2f6 100%);
-      border: 2px solid #ff94b4;
-      border-radius: 26px;
-      padding: 22px 20px 18px;
-      box-shadow: 0 18px 45px rgba(175, 32, 78, 0.32);
-      text-align: center;
-      color: #5c1c34;
-      position: relative;
-      animation: popUpCard 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes popUpCard {
-      from { transform: scale(0.9) translateY(14px); opacity: 0; }
-      to { transform: scale(1) translateY(0); opacity: 1; }
-    }
-
-    .fs-icon-badge {
-      width: 54px;
-      height: 54px;
-      margin: 0 auto 12px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #ff709a 0%, #e03568 100%);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 18px rgba(224, 53, 104, 0.32);
-    }
-
-    .fs-icon-badge svg {
-      width: 28px;
-      height: 28px;
-    }
-
-    .fs-modal-title {
-      font-size: 16.5px;
-      font-weight: 700;
-      color: #d92b60;
-      letter-spacing: 0.2px;
-      margin-bottom: 8px;
-    }
-
-    .fs-modal-desc {
-      font-size: 13.5px;
-      line-height: 1.48;
-      color: #6b2942;
-      margin-bottom: 16px;
-    }
-
-    .fs-steps-box {
-      display: none;
-      background: #fff;
-      border: 1.5px dashed #f47fa2;
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 14px;
-      text-align: left;
-      font-size: 13px;
-      line-height: 1.45;
-      color: #5c1c34;
-    }
-
-    .fs-steps-box.active {
-      display: block;
-    }
-
-    .fs-step-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .fs-step-row + .fs-step-row {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid #ffe4ec;
-    }
-
-    .fs-step-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      background: #ffe8ef;
-      color: #e03568;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .fs-step-icon svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    .fs-btn-primary {
-      width: 100%;
-      height: 44px;
-      border: none;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #ff5e8e 0%, #dc2f64 100%);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(220, 47, 100, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.18s ease;
-    }
-
-    .fs-btn-primary:active {
-      transform: scale(0.97);
-    }
-
-    .fs-btn-secondary {
-      margin-top: 10px;
-      width: 100%;
-      height: 34px;
-      border: none;
-      background: transparent;
-      color: #9e4767;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
+      50% { height: 10px; }
     }
 
     /* Thông báo tự cập nhật phiên bản mới */
@@ -570,7 +399,7 @@
 </head>
 <body>
   <div id="stage" class="stage is-landscape">
-    <!-- Khung ảnh chính sắc nét 100% theo từng thiết bị -->
+    <!-- Khung ảnh chính sắc nét theo từng thiết bị -->
     <div id="art-frame" class="art-frame">
       <img id="art-img" class="art-img" alt="CHỐNG MẮT CHỜ NGÀY HẠNH NHI CÓ NGƯỜI YÊU" />
 
@@ -667,60 +496,6 @@
     </button>
   </div>
 
-  <!-- Popup yêu cầu bật Full Màn Hình dành riêng cho iPhone -->
-  <div id="fs-modal" class="fs-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fs-modal-title">
-    <div class="fs-modal-card">
-      <div class="fs-icon-badge" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 3 21 3 21 9" />
-          <polyline points="9 21 3 21 3 15" />
-          <line x1="21" y1="3" x2="14" y2="10" />
-          <line x1="3" y1="21" x2="10" y2="14" />
-        </svg>
-      </div>
-
-      <div id="fs-modal-title" class="fs-modal-title">XEM FULL MÀN HÌNH SẮC NÉT</div>
-      <p id="fs-modal-desc" class="fs-modal-desc">
-        Bật chế độ toàn màn hình trên iPhone để hiển thị trọn vẹn khung hình tỷ lệ 19.5:9, không bị thanh trình duyệt che khuất hay cắt góc.
-      </p>
-
-      <!-- Hướng dẫn 2 chạm mở full screen thực thụ trên iPhone Safari -->
-      <div id="fs-steps-box" class="fs-steps-box">
-        <div class="fs-step-row">
-          <div class="fs-step-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-              <polyline points="16 6 12 2 8 6" />
-              <line x1="12" y1="2" x2="12" y2="15" />
-            </svg>
-          </div>
-          <div>
-            <strong>Bước 1:</strong> Chạm biểu tượng <strong>Chia sẻ</strong> ở thanh công cụ dưới cùng của Safari.
-          </div>
-        </div>
-        <div class="fs-step-row">
-          <div class="fs-step-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="4" />
-              <line x1="12" y1="8" x2="12" y2="16" />
-              <line x1="8" y1="12" x2="16" y2="12" />
-            </svg>
-          </div>
-          <div>
-            <strong>Bước 2:</strong> Chọn <strong>Thêm vào MH chính</strong> để mở ứng dụng full màn hình tràn viền.
-          </div>
-        </div>
-      </div>
-
-      <button id="btn-enable-fs" class="fs-btn-primary" type="button">
-        <span>BẬT FULL MÀN HÌNH</span>
-      </button>
-      <button id="btn-dismiss-fs" class="fs-btn-secondary" type="button">
-        Xem ngay trên trình duyệt
-      </button>
-    </div>
-  </div>
-
   <!-- Thông báo cập nhật tự động -->
   <div id="update-toast" class="update-toast">Đang cập nhật phiên bản mới...</div>
 
@@ -733,7 +508,7 @@
     /* =====================================================================
        1. CẤU HÌNH PHIÊN BẢN & TỰ ĐỘNG CẬP NHẬT KHI CÓ BẢN MỚI TRÊN GITHUB
     ===================================================================== */
-    const APP_VERSION = '1.0.8';
+    const APP_VERSION = '1.0.9';
     const TARGET_DATE = new Date('2020-10-01T00:00:00+07:00');
     const YOUTUBE_VIDEO_ID = 't6xPz-JtL7o';
     const YOUTUBE_START_SECONDS = 1;
@@ -783,94 +558,16 @@
     });
 
     /* =====================================================================
-       2. NHẬN DIỆN IPHONE & POPUP BẬT FULL MÀN HÌNH
-    ===================================================================== */
-    const isIPhoneDevice = /iPhone|iPod/.test(navigator.userAgent);
-    const fsModalEl = document.getElementById('fs-modal');
-    const fsStepsBoxEl = document.getElementById('fs-steps-box');
-    const fsModalDescEl = document.getElementById('fs-modal-desc');
-    const btnEnableFs = document.getElementById('btn-enable-fs');
-    const btnDismissFs = document.getElementById('btn-dismiss-fs');
-
-    function isRunningFullScreen() {
-      return (
-        window.navigator.standalone === true ||
-        window.matchMedia('(display-mode: standalone)').matches ||
-        window.matchMedia('(display-mode: fullscreen)').matches ||
-        Boolean(document.fullscreenElement || document.webkitFullscreenElement)
-      );
-    }
-
-    function initIPhoneFullScreenPopup() {
-      if (!isIPhoneDevice || isRunningFullScreen()) return;
-      fsModalEl.classList.add('show');
-    }
-
-    async function requestNativeFullScreen() {
-      const rootEl = document.documentElement;
-      try {
-        if (rootEl.requestFullscreen) {
-          await rootEl.requestFullscreen();
-          return true;
-        }
-        if (rootEl.webkitRequestFullscreen) {
-          await rootEl.webkitRequestFullscreen();
-          return true;
-        }
-      } catch (err) {
-        return false;
-      }
-      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    }
-
-    btnEnableFs.addEventListener('click', async () => {
-      unlockAudioOnFirstGesture();
-      const enteredNativeFs = await requestNativeFullScreen();
-
-      if (enteredNativeFs) {
-        fsModalEl.classList.remove('show');
-        setTimeout(fitStageToScreen, 100);
-        return;
-      }
-
-      // Safari trên iPhone yêu cầu thêm vào màn hình chính để ẩn hoàn toàn thanh địa chỉ
-      const isInAppBrowser = /Telegram|Zalo|FBAN|FBAV|Instagram|Line/i.test(navigator.userAgent);
-      fsStepsBoxEl.classList.add('active');
-
-      if (isInAppBrowser) {
-        fsModalDescEl.textContent =
-          'Bạn đang mở trong ứng dụng nhắn tin. Hãy chọn Mở bằng Safari rồi làm theo 2 bước dưới đây để xem full màn hình:';
-      } else {
-        fsModalDescEl.textContent =
-          'Thực hiện 2 chạm dưới đây trên Safari để mở toàn màn hình tràn viền không bị cắt góc:';
-      }
-
-      btnEnableFs.querySelector('span').textContent = 'ĐÃ HIỂU, XEM NGAY';
-      btnEnableFs.onclick = () => {
-        unlockAudioOnFirstGesture();
-        fsModalEl.classList.remove('show');
-      };
-    });
-
-    btnDismissFs.addEventListener('click', () => {
-      unlockAudioOnFirstGesture();
-      fsModalEl.classList.remove('show');
-    });
-
-    document.addEventListener('fullscreenchange', () => {
-      if (isRunningFullScreen()) {
-        fsModalEl.classList.remove('show');
-      }
-      fitStageToScreen();
-    });
-
-    /* =====================================================================
-       3. CHỌN ẢNH NỀN THEO THIẾT BỊ (Bg-169.png / bg-landscape.png / bg-portrait.png)
-          VÀ CĂN CHỈNH HIỂN THỊ SẮC NÉT 100% KHÔNG CẮT LẸM HAY MỜ
+       2. CHỌN ẢNH NỀN THEO THIẾT BỊ (Bg-169.png / bg-landscape.png / bg-portrait.png)
+          VÀ CĂN CHỈNH HIỂN THỊ CHUẨN TRÊN PC 16:9, IPAD VÀ SAFARI IPHONE
     ===================================================================== */
     const stageEl = document.getElementById('stage');
     const artFrameEl = document.getElementById('art-frame');
     const artImgEl = document.getElementById('art-img');
+
+    const isMobileDevice =
+      /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
     const IMAGE_CANDIDATES = {
       'landscape-169': ['Bg-169.png', 'bg-169.png', 'Bg-169.png.png', 'bg-169.png.png', 'bg-landscape.png', 'bg-landscape.png.png'],
@@ -937,7 +634,7 @@
 
       let bucket = 'portrait';
       if (isLandscape) {
-        const isPhoneLandscape = aspect >= 1.88 || vh <= 480;
+        const isPhoneLandscape = isMobileDevice && (aspect >= 1.88 || vh <= 480);
         bucket = isPhoneLandscape ? 'landscape-phone' : 'landscape-169';
       }
 
@@ -950,67 +647,56 @@
 
       const info = imageCache[bucket];
       const { topInset, bottomInset } = getRealSafeInsets();
-      const fullMode = isRunningFullScreen();
 
       let fittedW = vw;
       let fittedH = vh;
       let frameTop = 0;
-      let useFramedCard = false;
+      let usePortraitCard = false;
 
       if (!isLandscape) {
-        const isPhonePortrait = vw <= 520;
+        // Màn hình dọc (Safari iPhone, iPad dọc hoặc cửa sổ dọc)
+        // Chừa khoảng trống phía trên để 2 nút nhạc và hiệu ứng căn giữa nằm gọn gàng không chạm chữ tiêu đề
+        const safeTopPad = topInset > 0 ? topInset + 30 : 36;
+        const safeBottomPad = bottomInset > 0 ? Math.round(bottomInset * 0.35) : 10;
+        const availH = Math.max(300, vh - safeTopPad - safeBottomPad);
 
-        if (isPhonePortrait) {
-          if (fullMode) {
-            // Chế độ toàn màn hình trên iPhone 16 / 16 Pro / 16 Pro Max (tỷ lệ 19.5:9):
-            // Hiển thị tràn 100% màn hình sắc nét, không cắt lẹm và không viền mờ
-            fittedW = vw;
-            fittedH = vh;
-            frameTop = 0;
-            useFramedCard = false;
-          } else {
-            // Khi đang mở trong khung trình duyệt Safari có thanh địa chỉ:
-            // Thu gọn tỷ lệ chính xác nằm trọn vùng an toàn để không mất chi tiết
-            const safeTopPad = topInset > 0 ? Math.max(0, topInset - 12) : 4;
-            const safeBottomPad = bottomInset > 0 ? Math.round(bottomInset * 0.35) : 6;
-            const availH = Math.max(300, vh - safeTopPad - safeBottomPad);
-
-            const scale = Math.min(vw / info.width, availH / info.height);
-            fittedW = Math.round(info.width * scale);
-            fittedH = Math.round(info.height * scale);
-            frameTop = Math.round(safeTopPad + (availH - fittedH) * 0.5);
-            useFramedCard = vw - fittedW > 6;
-          }
+        const scale = Math.min(vw / info.width, availH / info.height);
+        fittedW = Math.round(info.width * scale);
+        fittedH = Math.round(info.height * scale);
+        frameTop = Math.round(safeTopPad + (availH - fittedH) * 0.5);
+        usePortraitCard = vw - fittedW > 6;
+      } else if (!isMobileDevice) {
+        // Trình duyệt PC / Laptop: hiển thị tràn viền 100% khung hình cả khi mở cửa sổ thường lẫn full screen
+        if (aspect >= 1.45 && aspect <= 2.45) {
+          fittedW = vw;
+          fittedH = vh;
+          frameTop = 0;
         } else {
-          // iPad A16 dựng dọc (820 x 1180 pt): hiển thị trọn vẹn 100% chiều cao
-          const padY = 14;
-          const availH = vh - padY * 2;
-          const scale = Math.min(vw / info.width, availH / info.height);
+          const scale = Math.min(vw / info.width, vh / info.height);
           fittedW = Math.round(info.width * scale);
           fittedH = Math.round(info.height * scale);
           frameTop = Math.round((vh - fittedH) * 0.5);
-          useFramedCard = true;
         }
+        usePortraitCard = false;
       } else {
-        // PC Full HD 16:9 (Bg-169.png), iPad A16 xoay ngang (Bg-169.png) hoặc iPhone xoay ngang (bg-landscape.png)
+        // iPad ngang hoặc iPhone xoay ngang
         const scale = Math.min(vw / info.width, vh / info.height);
         fittedW = Math.round(info.width * scale);
         fittedH = Math.round(info.height * scale);
         frameTop = Math.round((vh - fittedH) * 0.5);
-        useFramedCard = (vh - fittedH > 8 || vw - fittedW > 8) && !fullMode;
+        usePortraitCard = false;
       }
 
       document.documentElement.style.setProperty('--frame-w', `${fittedW}px`);
       document.documentElement.style.setProperty('--frame-h', `${fittedH}px`);
       document.documentElement.style.setProperty('--frame-top', `${frameTop}px`);
-      artFrameEl.classList.toggle('framed-card', useFramedCard);
+      artFrameEl.classList.toggle('portrait-card', usePortraitCard);
     }
 
     resolveBucketImage('landscape-169');
     resolveBucketImage('landscape-phone');
     resolveBucketImage('portrait');
     fitStageToScreen();
-    initIPhoneFullScreenPopup();
 
     window.addEventListener('resize', fitStageToScreen);
     if (window.visualViewport) {
@@ -1023,7 +709,7 @@
     });
 
     /* =====================================================================
-       4. BỘ ĐẾM NGƯỢC TỪ MỐC NĂM 2020 (HIỂN THỊ DẠNG SỐ ÂM KHI ĐÃ QUÁ HẠN)
+       3. BỘ ĐẾM NGƯỢC TỪ MỐC NĂM 2020 (HIỂN THỊ DẠNG SỐ ÂM KHI ĐÃ QUÁ HẠN)
     ===================================================================== */
     let showCumulativeMode = false;
 
@@ -1108,7 +794,7 @@
     setInterval(updateCountdown, 1000);
 
     /* =====================================================================
-       5. NHẠC NỀN YOUTUBE AUTOPLAY
+       4. NHẠC NỀN YOUTUBE AUTOPLAY
     ===================================================================== */
     let ytPlayer = null;
     let isMusicPlaying = false;
@@ -1198,7 +884,7 @@
     });
 
     /* =====================================================================
-       6. HIỆU ỨNG TRÁI TYM VÀ LÁ PHONG VÀNG TĂNG TỐC GPU (OFFSCREEN SPRITE CACHE)
+       5. HIỆU ỨNG TRÁI TYM VÀ LÁ PHONG VÀNG TĂNG TỐC GPU (OFFSCREEN SPRITE CACHE)
     ===================================================================== */
     const canvas = document.getElementById('particle-canvas');
     const ctx = canvas.getContext('2d', { alpha: true });
