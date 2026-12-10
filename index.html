@@ -45,7 +45,7 @@
       background-color: #fbd2df;
     }
 
-    /* Sân khấu nền hồng phấn */
+    /* Sân khấu nền hồng phấn sạch sẽ, không tạo viền mờ giả hai bên */
     .stage {
       position: fixed;
       inset: 0;
@@ -56,21 +56,7 @@
       background: linear-gradient(180deg, #fee6ee 0%, #fbd2df 52%, #f7bdd0 100%);
     }
 
-    /* Lớp nền mở rộng lấy trực tiếp sắc độ từ chính ảnh đang hiển thị để lấp kín phần viền thừa */
-    .bg-ambient {
-      position: absolute;
-      inset: -32px;
-      background-repeat: no-repeat;
-      background-position: center center;
-      background-size: cover;
-      filter: blur(26px) saturate(1.06);
-      opacity: 0.95;
-      z-index: 1;
-      pointer-events: none;
-      transform: translateZ(0);
-    }
-
-    /* Khung ảnh chính khóa cứng đúng tỷ lệ gốc, tuyệt đối không kéo dãn biến dạng */
+    /* Khung ảnh chính giữ nguyên 100% tỷ lệ gốc */
     .art-frame {
       position: absolute;
       left: 50%;
@@ -83,52 +69,15 @@
       will-change: transform;
     }
 
-    /* Chỉ bo góc khi hiển thị dạng thẻ dọc trên điện thoại */
     .art-frame.portrait-card {
       border-radius: 18px;
       box-shadow: 0 10px 30px rgba(217, 56, 103, 0.16);
     }
 
-    /* Hòa tan nhẹ 1.5% mép trên dưới khi cửa sổ PC thấp hơn tỷ lệ 16:9 */
-    .art-frame.blend-y {
-      -webkit-mask-image: linear-gradient(
-        to bottom,
-        transparent 0%,
-        #000000 1.8%,
-        #000000 98.2%,
-        transparent 100%
-      );
-      mask-image: linear-gradient(
-        to bottom,
-        transparent 0%,
-        #000000 1.8%,
-        #000000 98.2%,
-        transparent 100%
-      );
-    }
-
-    /* Hòa tan nhẹ 1.5% mép trái phải khi cửa sổ PC rộng hơn tỷ lệ 16:9 */
-    .art-frame.blend-x {
-      -webkit-mask-image: linear-gradient(
-        to right,
-        transparent 0%,
-        #000000 1.8%,
-        #000000 98.2%,
-        transparent 100%
-      );
-      mask-image: linear-gradient(
-        to right,
-        transparent 0%,
-        #000000 1.8%,
-        #000000 98.2%,
-        transparent 100%
-      );
-    }
-
     .art-img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: fill;
       display: block;
       pointer-events: none;
     }
@@ -446,10 +395,7 @@
 </head>
 <body>
   <div id="stage" class="stage is-landscape">
-    <!-- Lớp nền mở rộng đồng màu từ ảnh gốc -->
-    <div id="bg-ambient" class="bg-ambient" aria-hidden="true"></div>
-
-    <!-- Khung ảnh chính khóa đúng tỷ lệ gốc 100% -->
+    <!-- Khung ảnh chính giữ đúng 100% tỷ lệ gốc -->
     <div id="art-frame" class="art-frame">
       <img id="art-img" class="art-img" alt="CHỐNG MẮT CHỜ NGÀY HẠNH NHI CÓ NGƯỜI YÊU" />
 
@@ -558,7 +504,7 @@
     /* =====================================================================
        1. CẤU HÌNH PHIÊN BẢN & TỰ ĐỘNG CẬP NHẬT KHI CÓ BẢN MỚI TRÊN GITHUB
     ===================================================================== */
-    const APP_VERSION = '1.1.0';
+    const APP_VERSION = '1.1.1';
     const TARGET_DATE = new Date('2020-10-01T00:00:00+07:00');
     const YOUTUBE_VIDEO_ID = 't6xPz-JtL7o';
     const YOUTUBE_START_SECONDS = 1;
@@ -609,12 +555,11 @@
 
     /* =====================================================================
        2. CHỌN ẢNH NỀN THEO THIẾT BỊ (Bg-169.png / bg-landscape.png / bg-portrait.png)
-          VÀ GIỮ NGUYÊN TỶ LỆ GỐC 100% KHÔNG BIẾN DẠNG TRÊN MỌI MÀN HÌNH
+          VÀ GIỮ NGUYÊN 100% TỶ LỆ GỐC KHÔNG BIẾN DẠNG, KHÔNG VIỀN MỜ HAI BÊN
     ===================================================================== */
     const stageEl = document.getElementById('stage');
     const artFrameEl = document.getElementById('art-frame');
     const artImgEl = document.getElementById('art-img');
-    const bgAmbientEl = document.getElementById('bg-ambient');
 
     const isMobileDevice =
       /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
@@ -664,7 +609,6 @@
       if (artImgEl.getAttribute('src') !== chosenSrc) {
         artImgEl.setAttribute('src', chosenSrc);
       }
-      bgAmbientEl.style.backgroundImage = `url('${chosenSrc}')`;
     }
 
     function getRealSafeInsets() {
@@ -704,8 +648,6 @@
       let fittedH = vh;
       let frameTop = 0;
       let usePortraitCard = false;
-      let useBlendX = false;
-      let useBlendY = false;
 
       if (!isLandscape) {
         // Màn hình dọc (Safari iPhone, iPad dọc)
@@ -718,25 +660,36 @@
         fittedH = Math.round(info.height * scale);
         frameTop = Math.round(safeTopPad + (availH - fittedH) * 0.5);
         usePortraitCard = vw - fittedW > 6;
+      } else if (!isMobileDevice) {
+        // PC / Laptop:
+        // Khi mở ở tỷ lệ màn hình rộng chuẩn (16:9 full screen hoặc cửa sổ trình duyệt trên màn 16:9),
+        // phủ kín 100% chiều ngang theo đúng tỷ lệ gốc (cover), giữ nguyên hình dáng nhân vật và toàn bộ chữ + đồng hồ.
+        const useCover = aspect >= 1.60 && aspect <= 2.30;
+        const scale = useCover
+          ? Math.max(vw / info.width, vh / info.height)
+          : Math.min(vw / info.width, vh / info.height);
+
+        fittedW = Math.round(info.width * scale);
+        fittedH = Math.round(info.height * scale);
+        frameTop = Math.round((vh - fittedH) * 0.5);
+      } else if (bucket === 'landscape-phone') {
+        // iPhone xoay ngang (19.5:9 khớp với bg-landscape.png)
+        const scale = Math.max(vw / info.width, vh / info.height);
+        fittedW = Math.round(info.width * scale);
+        fittedH = Math.round(info.height * scale);
+        frameTop = Math.round((vh - fittedH) * 0.5);
       } else {
-        // Màn hình ngang (PC chưa full màn, PC full màn F11, iPad ngang, iPhone ngang):
-        // Luôn giữ 100% tỷ lệ gốc của ảnh, tuyệt đối không kéo dãn biến dạng
+        // iPad A16 xoay ngang (1180 x 820 pt)
         const scale = Math.min(vw / info.width, vh / info.height);
         fittedW = Math.round(info.width * scale);
         fittedH = Math.round(info.height * scale);
         frameTop = Math.round((vh - fittedH) * 0.5);
-
-        useBlendX = vw - fittedW > 4;
-        useBlendY = vh - fittedH > 4;
       }
 
       document.documentElement.style.setProperty('--frame-w', `${fittedW}px`);
       document.documentElement.style.setProperty('--frame-h', `${fittedH}px`);
       document.documentElement.style.setProperty('--frame-top', `${frameTop}px`);
-
       artFrameEl.classList.toggle('portrait-card', usePortraitCard);
-      artFrameEl.classList.toggle('blend-x', useBlendX);
-      artFrameEl.classList.toggle('blend-y', useBlendY);
     }
 
     resolveBucketImage('landscape-169');
