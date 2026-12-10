@@ -45,7 +45,7 @@
       background-color: #fbd2df;
     }
 
-    /* Sân khấu nền hồng phấn đồng bộ sắc độ */
+    /* Sân khấu nền hồng phấn */
     .stage {
       position: fixed;
       inset: 0;
@@ -53,13 +53,24 @@
       height: 100vh;
       min-height: 100dvh;
       overflow: hidden;
-      background:
-        radial-gradient(ellipse at 25% 18%, #fff2f6 0%, rgba(255, 242, 246, 0) 60%),
-        radial-gradient(ellipse at 80% 85%, #f5b3c8 0%, rgba(245, 179, 200, 0) 65%),
-        linear-gradient(180deg, #fee6ee 0%, #fbd2df 52%, #f7bdd0 100%);
+      background: linear-gradient(180deg, #fee6ee 0%, #fbd2df 52%, #f7bdd0 100%);
     }
 
-    /* Khung ảnh chính sắc nét, không cắt lẹm và không viền thừa trên PC */
+    /* Lớp nền mở rộng lấy trực tiếp sắc độ từ chính ảnh đang hiển thị để lấp kín phần viền thừa */
+    .bg-ambient {
+      position: absolute;
+      inset: -32px;
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: cover;
+      filter: blur(26px) saturate(1.06);
+      opacity: 0.95;
+      z-index: 1;
+      pointer-events: none;
+      transform: translateZ(0);
+    }
+
+    /* Khung ảnh chính khóa cứng đúng tỷ lệ gốc, tuyệt đối không kéo dãn biến dạng */
     .art-frame {
       position: absolute;
       left: 50%;
@@ -72,16 +83,52 @@
       will-change: transform;
     }
 
-    /* Chỉ bo góc nhẹ khi hiển thị dạng thẻ dọc trên màn hình di động */
+    /* Chỉ bo góc khi hiển thị dạng thẻ dọc trên điện thoại */
     .art-frame.portrait-card {
       border-radius: 18px;
       box-shadow: 0 10px 30px rgba(217, 56, 103, 0.16);
     }
 
+    /* Hòa tan nhẹ 1.5% mép trên dưới khi cửa sổ PC thấp hơn tỷ lệ 16:9 */
+    .art-frame.blend-y {
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        #000000 1.8%,
+        #000000 98.2%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        #000000 1.8%,
+        #000000 98.2%,
+        transparent 100%
+      );
+    }
+
+    /* Hòa tan nhẹ 1.5% mép trái phải khi cửa sổ PC rộng hơn tỷ lệ 16:9 */
+    .art-frame.blend-x {
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        #000000 1.8%,
+        #000000 98.2%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        #000000 1.8%,
+        #000000 98.2%,
+        transparent 100%
+      );
+    }
+
     .art-img {
       width: 100%;
       height: 100%;
-      object-fit: fill;
+      object-fit: contain;
       display: block;
       pointer-events: none;
     }
@@ -399,7 +446,10 @@
 </head>
 <body>
   <div id="stage" class="stage is-landscape">
-    <!-- Khung ảnh chính sắc nét theo từng thiết bị -->
+    <!-- Lớp nền mở rộng đồng màu từ ảnh gốc -->
+    <div id="bg-ambient" class="bg-ambient" aria-hidden="true"></div>
+
+    <!-- Khung ảnh chính khóa đúng tỷ lệ gốc 100% -->
     <div id="art-frame" class="art-frame">
       <img id="art-img" class="art-img" alt="CHỐNG MẮT CHỜ NGÀY HẠNH NHI CÓ NGƯỜI YÊU" />
 
@@ -508,7 +558,7 @@
     /* =====================================================================
        1. CẤU HÌNH PHIÊN BẢN & TỰ ĐỘNG CẬP NHẬT KHI CÓ BẢN MỚI TRÊN GITHUB
     ===================================================================== */
-    const APP_VERSION = '1.0.9';
+    const APP_VERSION = '1.1.0';
     const TARGET_DATE = new Date('2020-10-01T00:00:00+07:00');
     const YOUTUBE_VIDEO_ID = 't6xPz-JtL7o';
     const YOUTUBE_START_SECONDS = 1;
@@ -559,11 +609,12 @@
 
     /* =====================================================================
        2. CHỌN ẢNH NỀN THEO THIẾT BỊ (Bg-169.png / bg-landscape.png / bg-portrait.png)
-          VÀ CĂN CHỈNH HIỂN THỊ CHUẨN TRÊN PC 16:9, IPAD VÀ SAFARI IPHONE
+          VÀ GIỮ NGUYÊN TỶ LỆ GỐC 100% KHÔNG BIẾN DẠNG TRÊN MỌI MÀN HÌNH
     ===================================================================== */
     const stageEl = document.getElementById('stage');
     const artFrameEl = document.getElementById('art-frame');
     const artImgEl = document.getElementById('art-img');
+    const bgAmbientEl = document.getElementById('bg-ambient');
 
     const isMobileDevice =
       /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
@@ -613,6 +664,7 @@
       if (artImgEl.getAttribute('src') !== chosenSrc) {
         artImgEl.setAttribute('src', chosenSrc);
       }
+      bgAmbientEl.style.backgroundImage = `url('${chosenSrc}')`;
     }
 
     function getRealSafeInsets() {
@@ -652,10 +704,11 @@
       let fittedH = vh;
       let frameTop = 0;
       let usePortraitCard = false;
+      let useBlendX = false;
+      let useBlendY = false;
 
       if (!isLandscape) {
-        // Màn hình dọc (Safari iPhone, iPad dọc hoặc cửa sổ dọc)
-        // Chừa khoảng trống phía trên để 2 nút nhạc và hiệu ứng căn giữa nằm gọn gàng không chạm chữ tiêu đề
+        // Màn hình dọc (Safari iPhone, iPad dọc)
         const safeTopPad = topInset > 0 ? topInset + 30 : 36;
         const safeBottomPad = bottomInset > 0 ? Math.round(bottomInset * 0.35) : 10;
         const availH = Math.max(300, vh - safeTopPad - safeBottomPad);
@@ -665,32 +718,25 @@
         fittedH = Math.round(info.height * scale);
         frameTop = Math.round(safeTopPad + (availH - fittedH) * 0.5);
         usePortraitCard = vw - fittedW > 6;
-      } else if (!isMobileDevice) {
-        // Trình duyệt PC / Laptop: hiển thị tràn viền 100% khung hình cả khi mở cửa sổ thường lẫn full screen
-        if (aspect >= 1.45 && aspect <= 2.45) {
-          fittedW = vw;
-          fittedH = vh;
-          frameTop = 0;
-        } else {
-          const scale = Math.min(vw / info.width, vh / info.height);
-          fittedW = Math.round(info.width * scale);
-          fittedH = Math.round(info.height * scale);
-          frameTop = Math.round((vh - fittedH) * 0.5);
-        }
-        usePortraitCard = false;
       } else {
-        // iPad ngang hoặc iPhone xoay ngang
+        // Màn hình ngang (PC chưa full màn, PC full màn F11, iPad ngang, iPhone ngang):
+        // Luôn giữ 100% tỷ lệ gốc của ảnh, tuyệt đối không kéo dãn biến dạng
         const scale = Math.min(vw / info.width, vh / info.height);
         fittedW = Math.round(info.width * scale);
         fittedH = Math.round(info.height * scale);
         frameTop = Math.round((vh - fittedH) * 0.5);
-        usePortraitCard = false;
+
+        useBlendX = vw - fittedW > 4;
+        useBlendY = vh - fittedH > 4;
       }
 
       document.documentElement.style.setProperty('--frame-w', `${fittedW}px`);
       document.documentElement.style.setProperty('--frame-h', `${fittedH}px`);
       document.documentElement.style.setProperty('--frame-top', `${frameTop}px`);
+
       artFrameEl.classList.toggle('portrait-card', usePortraitCard);
+      artFrameEl.classList.toggle('blend-x', useBlendX);
+      artFrameEl.classList.toggle('blend-y', useBlendY);
     }
 
     resolveBucketImage('landscape-169');
