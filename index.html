@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Chống mắt chờ ngày Hạnh Nhi có người yêu</title>
+  <title>CHỐNG MẮT CHỜ NGÀY HẠNH NHI CÓ NGƯỜI YÊU</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
@@ -16,7 +16,6 @@
       --pink-primary: #ee4d7a;
       --pink-deep: #d93867;
       --pink-soft: #fff2f6;
-      --text-shadow: 0 2px 10px rgba(238, 77, 122, 0.25);
     }
 
     * {
@@ -318,7 +317,7 @@
     <!-- Cụm đồng hồ đếm ngược SVG sắc nét -->
     <div class="clock-anchor">
       <div id="clock-toggle" class="svg-clock-wrapper" title="Chạm để đổi giữa dạng chi tiết và tổng cộng">
-        <svg viewBox="0 0 660 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đồng hồ đếm thời gian từ ngày 01 tháng 10 năm 2023">
+        <svg viewBox="0 0 660 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đồng hồ đếm ngược quá hạn từ mốc năm 2020">
           <defs>
             <!-- Nền thẻ hồng phấn mềm mại -->
             <linearGradient id="cardBgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -359,8 +358,8 @@
               <circle cx="22.5" cy="23" r="1.1" fill="#ee4d7a" stroke="none" />
             </g>
 
-            <!-- Số Ngày -->
-            <text id="svg-days" x="95" y="122" text-anchor="middle" fill="#e63e6d" font-size="62" font-weight="700" letter-spacing="-1">09</text>
+            <!-- Số Ngày âm -->
+            <text id="svg-days" x="95" y="121" text-anchor="middle" fill="#e63e6d" font-size="56" font-weight="700" letter-spacing="-1">-09</text>
 
             <!-- Nhãn Ngày -->
             <text id="label-days" x="95" y="164" text-anchor="middle" fill="#ee4d7a" font-size="25" font-weight="700">Ngày</text>
@@ -389,8 +388,8 @@
               <rect x="19" y="22.5" width="4.5" height="3.5" rx="1" fill="#ee4d7a" stroke="none" />
             </g>
 
-            <!-- Số Tháng -->
-            <text id="svg-months" x="95" y="122" text-anchor="middle" fill="#e63e6d" font-size="62" font-weight="700" letter-spacing="-1">02</text>
+            <!-- Số Tháng âm -->
+            <text id="svg-months" x="95" y="121" text-anchor="middle" fill="#e63e6d" font-size="56" font-weight="700" letter-spacing="-1">-02</text>
 
             <!-- Nhãn Tháng -->
             <text id="label-months" x="95" y="164" text-anchor="middle" fill="#ee4d7a" font-size="25" font-weight="700">Tháng</text>
@@ -417,8 +416,8 @@
               <line x1="26" y1="16" x2="27.5" y2="16" />
             </g>
 
-            <!-- Số Năm -->
-            <text id="svg-years" x="84" y="122" text-anchor="middle" fill="#e63e6d" font-size="62" font-weight="700" letter-spacing="-1">03</text>
+            <!-- Số Năm âm -->
+            <text id="svg-years" x="84" y="121" text-anchor="middle" fill="#e63e6d" font-size="56" font-weight="700" letter-spacing="-1">-06</text>
 
             <!-- Nhãn Năm -->
             <text id="label-years" x="84" y="164" text-anchor="middle" fill="#ee4d7a" font-size="25" font-weight="700">Năm</text>
@@ -426,10 +425,10 @@
         </svg>
       </div>
 
-      <!-- Thanh đếm giờ phút giây trực tiếp -->
+      <!-- Thanh đếm giờ phút giây âm trực tiếp -->
       <div class="live-sub-pill" id="live-sub-text">
         <span class="live-dot"></span>
-        <span id="sub-timer-content">Từ 01/10/2023 • 00:00:00</span>
+        <span id="sub-timer-content">Mốc 01/10/2020 • -00:-00:-00</span>
       </div>
     </div>
   </div>
@@ -444,8 +443,8 @@
        1. CẤU HÌNH PHIÊN BẢN & TỰ ĐỘNG CẬP NHẬT KHI CÓ BẢN MỚI TRÊN GITHUB
        (Mỗi khi chỉnh sửa code trên GitHub, bạn chỉ cần tăng số APP_VERSION)
     ===================================================================== */
-    const APP_VERSION = '1.0.0';
-    const START_DATE = new Date('2023-10-01T00:00:00+07:00');
+    const APP_VERSION = '1.0.1';
+    const TARGET_DATE = new Date('2020-10-01T00:00:00+07:00');
     const YOUTUBE_VIDEO_ID = 't6xPz-JtL7o';
     const YOUTUBE_START_SECONDS = 1;
 
@@ -495,7 +494,7 @@
     });
 
     /* =====================================================================
-       2. BỘ ĐẾM THỜI GIAN TỪ MỐC 01/10/2023
+       2. BỘ ĐẾM NGƯỢC TỪ MỐC NĂM 2020 (HIỂN THỊ DẠNG SỐ ÂM KHI ĐÃ QUÁ HẠN)
     ===================================================================== */
     let showCumulativeMode = false;
 
@@ -507,26 +506,33 @@
     const lblYears = document.getElementById('label-years');
     const elSubContent = document.getElementById('sub-timer-content');
 
-    function pad2(num) {
-      return String(Math.max(0, num)).padStart(2, '0');
+    function formatSignedPad2(num, isNegative) {
+      const absStr = String(Math.abs(num)).padStart(2, '0');
+      return isNegative ? `-${absStr}` : absStr;
     }
 
-    function formatNumberVN(num) {
-      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    function formatSignedNumberVN(num, isNegative) {
+      const absFormatted = Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return isNegative ? `-${absFormatted}` : absFormatted;
     }
 
-    function updateCounter() {
+    function updateCountdown() {
       const now = new Date();
-      const diffMs = Math.max(0, now - START_DATE);
+      const rawDiffMs = TARGET_DATE - now;
+      const isOverdue = rawDiffMs < 0;
+
+      const start = isOverdue ? TARGET_DATE : now;
+      const end = isOverdue ? now : TARGET_DATE;
+      const absDiffMs = Math.abs(rawDiffMs);
 
       // Tính chính xác Năm - Tháng - Ngày theo lịch
-      let years = now.getFullYear() - START_DATE.getFullYear();
-      let months = now.getMonth() - START_DATE.getMonth();
-      let days = now.getDate() - START_DATE.getDate();
+      let years = end.getFullYear() - start.getFullYear();
+      let months = end.getMonth() - start.getMonth();
+      let days = end.getDate() - start.getDate();
 
       if (days < 0) {
         months -= 1;
-        const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        const prevMonthDays = new Date(end.getFullYear(), end.getMonth(), 0).getDate();
         days += prevMonthDays;
       }
 
@@ -535,43 +541,56 @@
         months += 12;
       }
 
-      const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const totalDays = Math.floor(absDiffMs / (1000 * 60 * 60 * 24));
       const totalMonths = years * 12 + months;
-      const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diffMs / (1000 * 60)) % 60);
-      const seconds = Math.floor((diffMs / 1000) % 60);
+      const hours = Math.floor((absDiffMs / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((absDiffMs / (1000 * 60)) % 60);
+      const seconds = Math.floor((absDiffMs / 1000) % 60);
 
       if (!showCumulativeMode) {
-        elDays.setAttribute('font-size', '62');
-        elMonths.setAttribute('font-size', '62');
-        elDays.textContent = pad2(days);
-        elMonths.textContent = pad2(months);
-        elYears.textContent = pad2(years);
+        elDays.setAttribute('font-size', '56');
+        elMonths.setAttribute('font-size', '56');
+        elYears.setAttribute('font-size', '56');
+
+        elDays.textContent = formatSignedPad2(days, isOverdue);
+        elMonths.textContent = formatSignedPad2(months, isOverdue);
+        elYears.textContent = formatSignedPad2(years, isOverdue);
+
         lblDays.textContent = 'Ngày';
         lblMonths.textContent = 'Tháng';
         lblYears.textContent = 'Năm';
       } else {
-        const totalDaysStr = formatNumberVN(totalDays);
-        elDays.setAttribute('font-size', totalDaysStr.length >= 5 ? '42' : '48');
-        elMonths.setAttribute('font-size', '56');
+        const totalDaysStr = formatSignedNumberVN(totalDays, isOverdue);
+        const totalMonthsStr = formatSignedNumberVN(totalMonths, isOverdue);
+
+        elDays.setAttribute('font-size', totalDaysStr.length >= 6 ? '38' : '44');
+        elMonths.setAttribute('font-size', totalMonthsStr.length >= 4 ? '48' : '54');
+        elYears.setAttribute('font-size', '56');
+
         elDays.textContent = totalDaysStr;
-        elMonths.textContent = String(totalMonths);
-        elYears.textContent = pad2(years);
+        elMonths.textContent = totalMonthsStr;
+        elYears.textContent = formatSignedPad2(years, isOverdue);
+
         lblDays.textContent = 'Tổng Ngày';
         lblMonths.textContent = 'Tổng Tháng';
         lblYears.textContent = 'Năm';
       }
 
-      elSubContent.textContent = `Tổng ${formatNumberVN(totalDays)} ngày • ${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}`;
+      const signedTotalDays = formatSignedNumberVN(totalDays, isOverdue);
+      const signedH = formatSignedPad2(hours, isOverdue);
+      const signedM = formatSignedPad2(minutes, isOverdue);
+      const signedS = formatSignedPad2(seconds, isOverdue);
+
+      elSubContent.textContent = `Mốc 01/10/2020 • ${signedTotalDays} ngày • ${signedH}:${signedM}:${signedS}`;
     }
 
     document.getElementById('clock-toggle').addEventListener('click', () => {
       showCumulativeMode = !showCumulativeMode;
-      updateCounter();
+      updateCountdown();
     });
 
-    updateCounter();
-    setInterval(updateCounter, 1000);
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
 
     /* =====================================================================
        3. NHẠC NỀN YOUTUBE AUTOPLAY (https://www.youtube.com/watch?v=t6xPz-JtL7o&t=1s)
