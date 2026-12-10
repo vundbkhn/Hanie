@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Chống mắt chờ ngày Hạnh Nhi có người yêu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --pink-primary: #ee4d7a;
+      --pink-deep: #d93867;
+      --pink-soft: #fff2f6;
+      --text-shadow: 0 2px 10px rgba(238, 77, 122, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 35%, #ffe6ee 0%, #f9c8d7 55%, #f2a9c0 100%);
+    }
+
+    /* Khung sân khấu chính tự chuyển đổi theo chiều màn hình */
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: cover;
+      transition: opacity 0.4s ease;
+      z-index: 1;
+    }
+
+    /* Màn hình ngang (Landscape) */
+    @media (orientation: landscape) {
+      .bg-layer {
+        background-image: url('bg-landscape.png');
+        background-position: left center;
+      }
+
+      .clock-anchor {
+        position: absolute;
+        right: 4.2%;
+        bottom: 8.5%;
+        width: min(44vw, 560px);
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+
+    /* Màn hình dọc (Portrait) */
+    @media (orientation: portrait) {
+      .bg-layer {
+        background-image: url('bg-portrait.png');
+        background-position: center top;
+      }
+
+      .clock-anchor {
+        position: absolute;
+        left: 50%;
+        bottom: calc(6.8% + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        width: min(90vw, 430px);
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+
+    /* Tinh chỉnh cho màn hình ngang tỷ lệ gần vuông (như iPad ngang) */
+    @media (orientation: landscape) and (max-aspect-ratio: 16/10) {
+      .clock-anchor {
+        right: 3%;
+        bottom: 6%;
+        width: 47vw;
+      }
+    }
+
+    /* Canvas hiệu ứng lá vàng và trái tym rơi */
+    #particle-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    /* Cụm đồng hồ SVG sắc nét */
+    .svg-clock-wrapper {
+      width: 100%;
+      cursor: pointer;
+      filter: drop-shadow(0 10px 22px rgba(217, 56, 103, 0.22));
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .svg-clock-wrapper:active {
+      transform: scale(0.97);
+    }
+
+    .svg-clock-wrapper svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Nhịp đập nhẹ cho dấu hai chấm */
+    .colon-dot {
+      animation: pulseDot 1.6s infinite ease-in-out;
+      transform-origin: center;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    /* Thanh thời gian chi tiết Giờ : Phút : Giây bên dưới */
+    .live-sub-pill {
+      margin-top: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 244, 248, 0.92);
+      border: 1.5px solid rgba(238, 77, 122, 0.45);
+      box-shadow: 0 4px 14px rgba(217, 56, 103, 0.16);
+      color: var(--pink-deep);
+      font-size: clamp(11px, 1.3vw, 13.5px);
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff3b77;
+      box-shadow: 0 0 8px #ff3b77;
+      animation: blinkLive 1s infinite;
+    }
+
+    @keyframes blinkLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    /* Cụm nút điều khiển nổi góc trên phải */
+    .floating-controls {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      right: calc(14px + env(safe-area-inset-right));
+      z-index: 30;
+      display: flex;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: rgba(238, 77, 122, 0.86);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(217, 56, 103, 0.28);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.94);
+    }
+
+    .ctrl-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .music-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .music-bars span {
+      width: 2.5px;
+      background: #fff;
+      border-radius: 2px;
+      height: 4px;
+      transition: height 0.2s ease;
+    }
+
+    .ctrl-btn.playing .music-bars span:nth-child(1) {
+      animation: eqBar 0.7s infinite ease-in-out;
+    }
+    .ctrl-btn.playing .music-bars span:nth-child(2) {
+      animation: eqBar 0.5s infinite ease-in-out 0.15s;
+    }
+    .ctrl-btn.playing .music-bars span:nth-child(3) {
+      animation: eqBar 0.65s infinite ease-in-out 0.3s;
+    }
+
+    @keyframes eqBar {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+
+    /* Thông báo tự cập nhật phiên bản mới */
+    .update-toast {
+      position: fixed;
+      top: calc(62px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 50;
+      background: rgba(34, 48, 102, 0.95);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s ease;
+      white-space: nowrap;
+    }
+
+    .update-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Trình phát YouTube ẩn nền */
+    #yt-player-container {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0.001;
+      pointer-events: none;
+      bottom: 0;
+      left: 0;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <!-- Ảnh nền tự động đổi theo màn hình ngang / dọc -->
+    <div class="bg-layer" aria-hidden="true"></div>
+
+    <!-- Hiệu ứng lá vàng và trái tym rơi -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Cụm nút điều khiển nổi -->
+    <div class="floating-controls">
+      <button id="btn-effect" class="ctrl-btn" type="button" title="Đổi hiệu ứng rơi">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span id="effect-label">Lá &amp; Tym</span>
+      </button>
+
+      <button id="btn-music" class="ctrl-btn" type="button" title="Bật hoặc tắt nhạc nền">
+        <span class="music-bars" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <span id="music-label">Bật nhạc</span>
+      </button>
+    </div>
+
+    <!-- Thông báo cập nhật tự động -->
+    <div id="update-toast" class="update-toast">Đang cập nhật phiên bản mới...</div>
+
+    <!-- Cụm đồng hồ đếm ngược SVG sắc nét -->
+    <div class="clock-anchor">
+      <div id="clock-toggle" class="svg-clock-wrapper" title="Chạm để đổi giữa dạng chi tiết và tổng cộng">
+        <svg viewBox="0 0 660 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đồng hồ đếm thời gian từ ngày 01 tháng 10 năm 2023">
+          <defs>
+            <!-- Nền thẻ hồng phấn mềm mại -->
+            <linearGradient id="cardBgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#fff8fa" stop-opacity="0.98" />
+              <stop offset="100%" stop-color="#ffe8ef" stop-opacity="0.98" />
+            </linearGradient>
+
+            <!-- Viền hồng chuyển sắc -->
+            <linearGradient id="cardBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff85a8" />
+              <stop offset="50%" stop-color="#ee4d7a" />
+              <stop offset="100%" stop-color="#ff7aa0" />
+            </linearGradient>
+
+            <!-- Ánh sáng viền trong tinh tế -->
+            <linearGradient id="innerShine" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+
+          <!-- ==================== THẺ 1: NGÀY ==================== -->
+          <g transform="translate(8, 8)">
+            <rect x="0" y="0" width="190" height="189" rx="28" fill="url(#cardBgGrad)" stroke="url(#cardBorderGrad)" stroke-width="3.5" />
+            <rect x="4" y="4" width="182" height="181" rx="24" fill="none" stroke="url(#innerShine)" stroke-width="2" />
+
+            <!-- Icon Lịch chi tiết -->
+            <g transform="translate(79, 18)" stroke="#ee4d7a" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="26" height="24" rx="4.5" fill="#fff0f5" />
+              <line x1="3" y1="12" x2="29" y2="12" />
+              <line x1="10" y1="2" x2="10" y2="7" />
+              <line x1="22" y1="2" x2="22" y2="7" />
+              <circle cx="9.5" cy="17.5" r="1.1" fill="#ee4d7a" stroke="none" />
+              <circle cx="16" cy="17.5" r="1.1" fill="#ee4d7a" stroke="none" />
+              <circle cx="22.5" cy="17.5" r="1.1" fill="#ee4d7a" stroke="none" />
+              <circle cx="9.5" cy="23" r="1.1" fill="#ee4d7a" stroke="none" />
+              <circle cx="16" cy="23" r="1.1" fill="#ee4d7a" stroke="none" />
+              <circle cx="22.5" cy="23" r="1.1" fill="#ee4d7a" stroke="none" />
+            </g>
+
+            <!-- Số Ngày -->
+            <text id="svg-days" x="95" y="122" text-anchor="middle" fill="#e63e6d" font-size="62" font-weight="700" letter-spacing="-1">09</text>
+
+            <!-- Nhãn Ngày -->
+            <text id="label-days" x="95" y="164" text-anchor="middle" fill="#ee4d7a" font-size="25" font-weight="700">Ngày</text>
+          </g>
+
+          <!-- Dấu hai chấm 1 -->
+          <g class="colon-dot">
+            <circle cx="222" cy="84" r="7.5" fill="#ee4d7a" />
+            <circle cx="222" cy="126" r="7.5" fill="#ee4d7a" />
+          </g>
+
+          <!-- ==================== THẺ 2: THÁNG ==================== -->
+          <g transform="translate(246, 8)">
+            <rect x="0" y="0" width="190" height="189" rx="28" fill="url(#cardBgGrad)" stroke="url(#cardBorderGrad)" stroke-width="3.5" />
+            <rect x="4" y="4" width="182" height="181" rx="24" fill="none" stroke="url(#innerShine)" stroke-width="2" />
+
+            <!-- Icon Lịch Tháng chi tiết -->
+            <g transform="translate(79, 18)" stroke="#ee4d7a" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="26" height="24" rx="4.5" fill="#fff0f5" />
+              <line x1="3" y1="12" x2="29" y2="12" />
+              <line x1="10" y1="2" x2="10" y2="7" />
+              <line x1="22" y1="2" x2="22" y2="7" />
+              <rect x="8.5" y="16" width="4.5" height="4.5" rx="1" fill="#ee4d7a" stroke="none" />
+              <rect x="19" y="16" width="4.5" height="4.5" rx="1" fill="#ee4d7a" stroke="none" />
+              <rect x="8.5" y="22.5" width="4.5" height="3.5" rx="1" fill="#ee4d7a" stroke="none" />
+              <rect x="19" y="22.5" width="4.5" height="3.5" rx="1" fill="#ee4d7a" stroke="none" />
+            </g>
+
+            <!-- Số Tháng -->
+            <text id="svg-months" x="95" y="122" text-anchor="middle" fill="#e63e6d" font-size="62" font-weight="700" letter-spacing="-1">02</text>
+
+            <!-- Nhãn Tháng -->
+            <text id="label-months" x="95" y="164" text-anchor="middle" fill="#ee4d7a" font-size="25" font-weight="700">Tháng</text>
+          </g>
+
+          <!-- Dấu hai chấm 2 -->
+          <g class="colon-dot">
+            <circle cx="460" cy="84" r="7.5" fill="#ee4d7a" />
+            <circle cx="460" cy="126" r="7.5" fill="#ee4d7a" />
+          </g>
+
+          <!-- ==================== THẺ 3: NĂM ==================== -->
+          <g transform="translate(484, 8)">
+            <rect x="0" y="0" width="168" height="189" rx="28" fill="url(#cardBgGrad)" stroke="url(#cardBorderGrad)" stroke-width="3.5" />
+            <rect x="4" y="4" width="160" height="181" rx="24" fill="none" stroke="url(#innerShine)" stroke-width="2" />
+
+            <!-- Icon Đồng hồ chi tiết -->
+            <g transform="translate(68, 18)" stroke="#ee4d7a" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="16" cy="16" r="13.5" fill="#fff0f5" />
+              <polyline points="16 8.5 16 16 21.5 19" />
+              <line x1="16" y1="4.5" x2="16" y2="6" />
+              <line x1="16" y1="26" x2="16" y2="27.5" />
+              <line x1="4.5" y1="16" x2="6" y2="16" />
+              <line x1="26" y1="16" x2="27.5" y2="16" />
+            </g>
+
+            <!-- Số Năm -->
+            <text id="svg-years" x="84" y="122" text-anchor="middle" fill="#e63e6d" font-size="62" font-weight="700" letter-spacing="-1">03</text>
+
+            <!-- Nhãn Năm -->
+            <text id="label-years" x="84" y="164" text-anchor="middle" fill="#ee4d7a" font-size="25" font-weight="700">Năm</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Thanh đếm giờ phút giây trực tiếp -->
+      <div class="live-sub-pill" id="live-sub-text">
+        <span class="live-dot"></span>
+        <span id="sub-timer-content">Từ 01/10/2023 • 00:00:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Khung nhúng YouTube ẩn để phát nhạc nền -->
+  <div id="yt-player-container">
+    <div id="yt-player"></div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. CẤU HÌNH PHIÊN BẢN & TỰ ĐỘNG CẬP NHẬT KHI CÓ BẢN MỚI TRÊN GITHUB
+       (Mỗi khi chỉnh sửa code trên GitHub, bạn chỉ cần tăng số APP_VERSION)
+    ===================================================================== */
+    const APP_VERSION = '1.0.0';
+    const START_DATE = new Date('2023-10-01T00:00:00+07:00');
+    const YOUTUBE_VIDEO_ID = 't6xPz-JtL7o';
+    const YOUTUBE_START_SECONDS = 1;
+
+    let isUpdating = false;
+
+    async function checkForNewVersion() {
+      if (isUpdating) return;
+      try {
+        const cleanUrl = window.location.href.split('?')[0].split('#')[0];
+        const response = await fetch(`${cleanUrl}?v_check=${Date.now()}`, {
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache'
+          }
+        });
+
+        if (!response.ok) return;
+        const htmlText = await response.text();
+        const match = htmlText.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+
+        if (match && match[1] && match[1] !== APP_VERSION) {
+          isUpdating = true;
+          const toast = document.getElementById('update-toast');
+          if (toast) toast.classList.add('show');
+
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((key) => caches.delete(key)));
+          }
+
+          setTimeout(() => {
+            window.location.replace(`${cleanUrl}?updated=${Date.now()}`);
+          }, 1200);
+        }
+      } catch (err) {
+        // Bỏ qua nếu đang ngoại tuyến
+      }
+    }
+
+    // Kiểm tra bản mới định kỳ mỗi 30 giây và khi người dùng quay lại tab
+    setInterval(checkForNewVersion, 30000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        checkForNewVersion();
+      }
+    });
+
+    /* =====================================================================
+       2. BỘ ĐẾM THỜI GIAN TỪ MỐC 01/10/2023
+    ===================================================================== */
+    let showCumulativeMode = false;
+
+    const elDays = document.getElementById('svg-days');
+    const elMonths = document.getElementById('svg-months');
+    const elYears = document.getElementById('svg-years');
+    const lblDays = document.getElementById('label-days');
+    const lblMonths = document.getElementById('label-months');
+    const lblYears = document.getElementById('label-years');
+    const elSubContent = document.getElementById('sub-timer-content');
+
+    function pad2(num) {
+      return String(Math.max(0, num)).padStart(2, '0');
+    }
+
+    function formatNumberVN(num) {
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function updateCounter() {
+      const now = new Date();
+      const diffMs = Math.max(0, now - START_DATE);
+
+      // Tính chính xác Năm - Tháng - Ngày theo lịch
+      let years = now.getFullYear() - START_DATE.getFullYear();
+      let months = now.getMonth() - START_DATE.getMonth();
+      let days = now.getDate() - START_DATE.getDate();
+
+      if (days < 0) {
+        months -= 1;
+        const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        days += prevMonthDays;
+      }
+
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+
+      const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const totalMonths = years * 12 + months;
+      const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diffMs / (1000 * 60)) % 60);
+      const seconds = Math.floor((diffMs / 1000) % 60);
+
+      if (!showCumulativeMode) {
+        elDays.setAttribute('font-size', '62');
+        elMonths.setAttribute('font-size', '62');
+        elDays.textContent = pad2(days);
+        elMonths.textContent = pad2(months);
+        elYears.textContent = pad2(years);
+        lblDays.textContent = 'Ngày';
+        lblMonths.textContent = 'Tháng';
+        lblYears.textContent = 'Năm';
+      } else {
+        const totalDaysStr = formatNumberVN(totalDays);
+        elDays.setAttribute('font-size', totalDaysStr.length >= 5 ? '42' : '48');
+        elMonths.setAttribute('font-size', '56');
+        elDays.textContent = totalDaysStr;
+        elMonths.textContent = String(totalMonths);
+        elYears.textContent = pad2(years);
+        lblDays.textContent = 'Tổng Ngày';
+        lblMonths.textContent = 'Tổng Tháng';
+        lblYears.textContent = 'Năm';
+      }
+
+      elSubContent.textContent = `Tổng ${formatNumberVN(totalDays)} ngày • ${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}`;
+    }
+
+    document.getElementById('clock-toggle').addEventListener('click', () => {
+      showCumulativeMode = !showCumulativeMode;
+      updateCounter();
+    });
+
+    updateCounter();
+    setInterval(updateCounter, 1000);
+
+    /* =====================================================================
+       3. NHẠC NỀN YOUTUBE AUTOPLAY (https://www.youtube.com/watch?v=t6xPz-JtL7o&t=1s)
+    ===================================================================== */
+    let ytPlayer = null;
+    let isMusicPlaying = false;
+    let userPausedManually = false;
+
+    const btnMusic = document.getElementById('btn-music');
+    const musicLabel = document.getElementById('music-label');
+
+    function syncMusicUI(playing) {
+      isMusicPlaying = playing;
+      if (playing) {
+        btnMusic.classList.add('playing');
+        musicLabel.textContent = 'Đang phát';
+      } else {
+        btnMusic.classList.remove('playing');
+        musicLabel.textContent = 'Bật nhạc';
+      }
+    }
+
+    // Tải thư viện YouTube IFrame API
+    const ytScript = document.createElement('script');
+    ytScript.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(ytScript);
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player('yt-player', {
+        height: '1',
+        width: '1',
+        videoId: YOUTUBE_VIDEO_ID,
+        playerVars: {
+          autoplay: 1,
+          start: YOUTUBE_START_SECONDS,
+          loop: 1,
+          playlist: YOUTUBE_VIDEO_ID,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          rel: 0
+        },
+        events: {
+          onReady: (event) => {
+            event.target.setVolume(85);
+            event.target.playVideo();
+          },
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.PLAYING) {
+              syncMusicUI(true);
+            } else if (event.data === YT.PlayerState.PAUSED) {
+              syncMusicUI(false);
+            } else if (event.data === YT.PlayerState.ENDED) {
+              event.target.seekTo(YOUTUBE_START_SECONDS);
+              event.target.playVideo();
+            }
+          }
+        }
+      });
+    };
+
+    // Tự động mở khóa phát nhạc ngay lần chạm đầu tiên nếu trình duyệt chặn autoplay có tiếng
+    function unlockAudioOnFirstGesture() {
+      if (ytPlayer && typeof ytPlayer.playVideo === 'function' && !isMusicPlaying && !userPausedManually) {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(85);
+        ytPlayer.playVideo();
+      }
+    }
+
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evtName) => {
+      window.addEventListener(evtName, unlockAudioOnFirstGesture, { passive: true });
+    });
+
+    btnMusic.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!ytPlayer || typeof ytPlayer.playVideo !== 'function') return;
+
+      if (isMusicPlaying) {
+        userPausedManually = true;
+        ytPlayer.pauseVideo();
+        syncMusicUI(false);
+      } else {
+        userPausedManually = false;
+        ytPlayer.unMute();
+        ytPlayer.setVolume(85);
+        ytPlayer.playVideo();
+        syncMusicUI(true);
+      }
+    });
+
+    /* =====================================================================
+       4. HIỆU ỨNG TRÁI TYM VÀ LÁ PHONG VÀNG RƠI MỀM MẠI
+    ===================================================================== */
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    const btnEffect = document.getElementById('btn-effect');
+    const effectLabel = document.getElementById('effect-label');
+
+    const EFFECT_MODES = [
+      { id: 'both', label: 'Lá & Tym' },
+      { id: 'leaf', label: 'Lá vàng' },
+      { id: 'heart', label: 'Trái tym' },
+      { id: 'off', label: 'Tắt rơi' }
+    ];
+    let currentEffectIdx = 0;
+
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const LEAF_PALETTES = [
+      ['#f59e0b', '#d97706'],
+      ['#fbbf24', '#ea580c'],
+      ['#f97316', '#c2410c'],
+      ['#fcd34d', '#d97706']
+    ];
+
+    const HEART_PALETTES = [
+      ['#ff8fb1', '#ee4d7a'],
+      ['#ffa8c2', '#f45d88'],
+      ['#ff759f', '#d93867']
+    ];
+
+    class FallingParticle {
+      constructor(initial = false) {
+        this.reset(initial);
+      }
+
+      reset(initial = false) {
+        const mode = EFFECT_MODES[currentEffectIdx].id;
+        if (mode === 'leaf') {
+          this.type = 'leaf';
+        } else if (mode === 'heart') {
+          this.type = 'heart';
+        } else {
+          this.type = Math.random() > 0.48 ? 'heart' : 'leaf';
+        }
+
+        this.x = Math.random() * width;
+        this.y = initial ? Math.random() * height : -30 - Math.random() * 80;
+        this.size = this.type === 'heart' ? 9 + Math.random() * 11 : 11 + Math.random() * 13;
+        this.speedY = 0.65 + Math.random() * 1.15;
+        this.swayAmp = 0.4 + Math.random() * 0.9;
+        this.swayFreq = 0.012 + Math.random() * 0.016;
+        this.phase = Math.random() * Math.PI * 2;
+        this.rotation = Math.random() * Math.PI * 2;
+        this.rotSpeed = (Math.random() - 0.5) * 0.025;
+        this.opacity = 0.55 + Math.random() * 0.4;
+
+        const paletteList = this.type === 'heart' ? HEART_PALETTES : LEAF_PALETTES;
+        this.colors = paletteList[Math.floor(Math.random() * paletteList.length)];
+      }
+
+      update() {
+        this.phase += this.swayFreq;
+        this.y += this.speedY;
+        this.x += Math.sin(this.phase) * this.swayAmp;
+        this.rotation += this.rotSpeed;
+
+        if (this.y > height + 35 || this.x < -40 || this.x > width + 40) {
+          this.reset(false);
+        }
+      }
+
+      drawHeart(s) {
+        const grad = ctx.createRadialGradient(-s * 0.25, -s * 0.25, s * 0.1, 0, 0, s * 1.1);
+        grad.addColorStop(0, this.colors[0]);
+        grad.addColorStop(1, this.colors[1]);
+        ctx.fillStyle = grad;
+
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.35);
+        ctx.bezierCurveTo(-s * 0.95, -s * 0.35, -s * 0.5, -s * 1.05, 0, -s * 0.45);
+        ctx.bezierCurveTo(s * 0.5, -s * 1.05, s * 0.95, -s * 0.35, 0, s * 0.35);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      drawMapleLeaf(s) {
+        const grad = ctx.createLinearGradient(-s, -s, s, s);
+        grad.addColorStop(0, this.colors[0]);
+        grad.addColorStop(1, this.colors[1]);
+        ctx.fillStyle = grad;
+
+        // Vẽ lá phong thu 5 thùy mềm mại
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.lineTo(s * 0.24, -s * 0.38);
+        ctx.lineTo(s * 0.85, -s * 0.5);
+        ctx.lineTo(s * 0.48, 0);
+        ctx.lineTo(s * 0.92, s * 0.32);
+        ctx.lineTo(s * 0.22, s * 0.42);
+        ctx.lineTo(s * 0.05, s * 0.95);
+        ctx.lineTo(-s * 0.05, s * 0.95);
+        ctx.lineTo(-s * 0.22, s * 0.42);
+        ctx.lineTo(-s * 0.92, s * 0.32);
+        ctx.lineTo(-s * 0.48, 0);
+        ctx.lineTo(-s * 0.85, -s * 0.5);
+        ctx.lineTo(-s * 0.24, -s * 0.38);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        ctx.globalAlpha = this.opacity;
+
+        if (this.type === 'heart') {
+          this.drawHeart(this.size);
+        } else {
+          this.drawMapleLeaf(this.size);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    const PARTICLE_COUNT = window.innerWidth < 640 ? 22 : 34;
+    const particles = Array.from({ length: PARTICLE_COUNT }, () => new FallingParticle(true));
+
+    btnEffect.addEventListener('click', (e) => {
+      e.stopPropagation();
+      currentEffectIdx = (currentEffectIdx + 1) % EFFECT_MODES.length;
+      const mode = EFFECT_MODES[currentEffectIdx];
+      effectLabel.textContent = mode.label;
+
+      if (mode.id !== 'off') {
+        particles.forEach((p) => p.reset(true));
+      }
+    });
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, width, height);
+      if (EFFECT_MODES[currentEffectIdx].id !== 'off') {
+        for (let i = 0; i < particles.length; i++) {
+          particles[i].update();
+          particles[i].draw();
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    animateParticles();
+  </script>
+</body>
+</html>
